@@ -32,6 +32,7 @@ func _ready() -> void:
 	await _testar_fase_1()
 	await _testar_conhecidos()
 	await _testar_glossario()
+	await _testar_dialogos()
 	Telemetria.somente_memoria = false
 	Diario.persistir = persistia
 	GameState.resetar_repositorio()
@@ -180,4 +181,55 @@ func _testar_glossario() -> void:
 	_ok(not menu.get_node("%PainelGlossario").visible, "VOLTAR fecha o glossário")
 	menu.continuar()
 	menu.queue_free()
+	await _frames()
+
+
+func _apertar(acao: String) -> void:
+	var ev := InputEventAction.new()
+	ev.action = acao
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(2)
+	var solta := InputEventAction.new()
+	solta.action = acao
+	solta.pressed = false
+	Input.parse_input_event(solta)
+	await _frames(2)
+
+
+func _testar_dialogos() -> void:
+	print("— Conversas: avançar, acelerar e pular; prólogo que sobe —")
+	var camada := CanvasLayer.new()
+	add_child(camada)
+	var caixa: Control = (load("res://Dialogo/CaixaDialogo.tscn") as PackedScene).instantiate()
+	camada.add_child(caixa)
+	await _frames()
+	var terminou: Array = [false]
+	caixa.dialogo_finalizado.connect(func() -> void: terminou[0] = true)
+	var falas: Array[String] = ["Primeira fala, bem comprida para não terminar logo de digitar.", "Segunda fala.", "Terceira fala."]
+	caixa.iniciar_dialogo(falas)
+	await _frames()
+	_ok(not caixa.texto_completo, "a fala começa sendo digitada")
+	await _apertar("ui_accept")
+	_ok(caixa.texto_completo and caixa.indice_atual == 0, "ESPAÇO completa a fala na hora")
+	await _apertar("ui_accept")
+	_ok(caixa.indice_atual == 1, "ESPAÇO de novo passa para a próxima fala")
+	_ok(caixa.get_node("Panel/Dica").text.contains("TAB"), "a caixa mostra a dica dos controles")
+	await _apertar("pular_dialogo")
+	_ok(terminou[0] and not caixa.visible, "TAB pula a conversa inteira (e avisa que terminou)")
+	_ok(not get_tree().paused, "depois de pular, o jogo volta a rodar")
+	_ok(not _eventos("dialogo_pulado").is_empty(), "a telemetria registra a conversa pulada")
+	camada.queue_free()
+
+	var prologo: Node = (load("res://Dialogo/Prologo/CenaPrologo.tscn") as PackedScene).instantiate()
+	add_child(prologo)
+	await _frames(4)
+	var texto: Control = prologo.get_node("%Texto")
+	var y0 := texto.position.y
+	await get_tree().create_timer(0.5).timeout
+	_ok(texto.position.y < y0, "o texto do prólogo sobe pela tela")
+	prologo.get_node("%Pular").pressed.emit()
+	_ok(prologo._terminou and not _eventos("prologo").is_empty() and _eventos("prologo")[-1]["pulou"],
+		"PULAR encerra o prólogo (e a telemetria registra)")
+	prologo.queue_free()  # antes do fade terminar e trocar de cena
 	await _frames()

@@ -1,17 +1,131 @@
 [gd_scene format=3 uid="uid://gyso5k7qmy54"]
 
 [ext_resource type="Script" uid="uid://df1prkdmw2n6p" path="res://Dialogo/Prologo/cena_prologo.gd" id="1_jojb3"]
-[ext_resource type="PackedScene" uid="uid://b2u31t7ogjuew" path="res://Dialogo/CaixaDialogo.tscn" id="1_ng5bu"]
+[ext_resource type="FontFile" uid="uid://btp4slsouuu3s" path="res://Dialogo/MonospacePixel.ttf" id="2_fonte"]
+[ext_resource type="Theme" uid="uid://up5fpcae88u5" path="res://GeneralNodes/UI/tema_santuario.tres" id="3_tema"]
 
-[node name="CenaPrologo" type="CanvasLayer" unique_id=1974379811]
+[sub_resource type="Gradient" id="Gradiente_borda"]
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Degrade_topo"]
+gradient = SubResource("Gradiente_borda")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="GradientTexture2D" id="Degrade_base"]
+gradient = SubResource("Gradiente_borda")
+fill_from = Vector2(0, 1)
+fill_to = Vector2(0, 0)
+
+[node name="CenaPrologo" type="CanvasLayer"]
 script = ExtResource("1_jojb3")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=2129327597]
-offset_right = 480.0
-offset_bottom = 270.0
-color = Color(0, 0, 0, 1)
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 1)
 
-[node name="CaixaDialogo" parent="." unique_id=4954288 instance=ExtResource("1_ng5bu")]
-offset_top = -62.0
-offset_right = -26.0
-offset_bottom = -15.0
+[node name="Janela" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 6.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Texto" type="VBoxContainer" parent="Janela"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 70.0
+offset_top = 242.0
+offset_right = 410.0
+offset_bottom = 600.0
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Janela/Texto"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.211765, 0.839216, 0.913725, 1)
+theme_override_fonts/font = ExtResource("2_fonte")
+theme_override_font_sizes/font_size = 14
+text = "PRÓLOGO"
+horizontal_alignment = 1
+
+[node name="Historia" type="Label" parent="Janela/Texto"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.9, 0.95, 1)
+theme_override_fonts/font = ExtResource("2_fonte")
+theme_override_font_sizes/font_size = 8
+text = "Antes da fragmentação, existia apenas uma única realidade.\n\nOs Codex eram uma civilização avançada, responsáveis por preservar a estabilidade da linha do tempo no universo.\nDurante eras, isso manteve o mundo estável.\n\nMas, com o tempo, os Codex passaram a enxergar diferenças e imperfeições como falhas.\n\nRealidades alternativas surgiam constantemente, cada uma seguindo caminhos diferentes a partir das escolhas feitas ao longo da existência.\n\nConvencidos de que poderiam eliminar conflitos e criar uma linha perfeita da realidade, eles iniciaram um processo de unificação.\n\nA tentativa ficou conhecida mais tarde como a Merge Catastrophe.\n\nAlgumas realidades simplesmente não podiam coexistir. Quando os Codex forçaram a fusão entre linhas incompatíveis, a estrutura do universo entrou em colapso.\n\nA continuidade do universo se dividiu em inúmeras linhas paralelas, cada uma carregando apenas partes incompletas do mundo original.\n\nFoi nesse cenário que surgiram os Walkers.\n\nDiferente dos demais, eles conseguiam atravessar fragmentos da realidade sem serem afetados pelas inconsistências causadas pela fragmentação.\n\nPara restaurar a estabilidade das linhas corrompidas, os Walkers utilizavam o único sistema capaz de interagir diretamente com a estrutura do universo: o Git.\n\nPor meio dele, era possível registrar estados estáveis, recuperar versões anteriores e corrigir conflitos antes que se espalhassem.\n\nAgora, o que resta da realidade depende disso."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DegradeTopo" type="TextureRect" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 6.0
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("Degrade_topo")
+expand_mode = 1
+
+[node name="DegradeBase" type="TextureRect" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -56.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("Degrade_base")
+expand_mode = 1
+
+[node name="Rodape" type="HBoxContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -20.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Dica" type="Label" parent="Rodape"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.36, 0.41, 0.5, 1)
+theme_override_fonts/font = ExtResource("2_fonte")
+theme_override_font_sizes/font_size = 6
+text = "Segure ESPAÇO para acelerar  ·  ESC para pular"
+
+[node name="Pular" type="Button" parent="Rodape"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme = ExtResource("3_tema")
+theme_override_fonts/font = ExtResource("2_fonte")
+theme_override_font_sizes/font_size = 6
+text = "PULAR  [ESC]"
+
+[node name="Fade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

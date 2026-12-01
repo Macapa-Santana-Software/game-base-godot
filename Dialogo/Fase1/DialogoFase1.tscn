@@ -17,6 +17,7 @@ corner_radius_bottom_left = 1
 anti_aliasing = false
 
 [node name="DialogoFase1" type="CanvasLayer"]
+layer = 60
 process_mode = 3
 script = ExtResource("1_dialog")
 
@@ -59,3 +60,22 @@ bbcode_enabled = true
 [node name="TimerTexto" type="Timer" parent="Panel"]
 process_mode = 3
 one_shot = true
+
+[node name="Dica" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -11.0
+offset_right = -8.0
+offset_bottom = -3.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.45, 0.5, 0.6, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 5
+text = "ESPAÇO: avançar  ·  segure: acelerar  ·  TAB: pular"
+horizontal_alignment = 2

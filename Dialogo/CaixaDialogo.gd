@@ -8,6 +8,12 @@ signal dialogo_finalizado
 
 @export var velocidade_normal: float = 0.03
 @export var velocidade_rapida: float = 0.005 # Velocidade ao segurar/apertar Enter
+## Segurando ESPAÇO/ENTER: depois deste tempo as falas passam sozinhas, uma a cada `intervalo_segurando`.
+@export var atraso_segurando: float = 0.35
+@export var intervalo_segurando: float = 0.25
+
+var _tempo_segurando: float = 0.0
+var _tempo_desde_completa: float = 0.0
 
 var falas: Array[String] = []
 var indice_atual: int = 0
@@ -42,23 +48,53 @@ func iniciar_dialogo(novas_falas: Array[String]) -> void:
 
 func exibir_linha() -> void:
 	texto_completo = false
+	_tempo_desde_completa = 0.0
 	timer.wait_time = velocidade_normal
 	text_label.text = falas[indice_atual]
 	text_label.visible_characters = 0
 	timer.start()
 	
 
+# Tocar ESPAÇO/ENTER: completa a fala na hora; se ela já estava completa, passa para a próxima.
+# Segurar: as falas correm sozinhas. TAB: pula a conversa inteira.
 func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("pular_dialogo"):
+		get_viewport().set_input_as_handled()
+		Telemetria.registrar("dialogo_pulado", {"falas_restantes": falas.size() - indice_atual})
+		finalizar()
+		return
 	# "ui_accept" é o Enter ou Espaço
-	if event.is_action_pressed("ui_accept") and visible:
+	if event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled() # Consome o input para o player não atacar atrás do diálogo
-		
 		if not texto_completo:
-			# Se o texto ainda está sendo digitado, acelera
-			timer.wait_time = velocidade_rapida
+			_completar_linha()
 		else:
-			# Se o texto já terminou, passa para o próximo
 			proxima_linha()
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	if not Input.is_action_pressed("ui_accept"):
+		_tempo_segurando = 0.0
+		return
+	_tempo_segurando += delta
+	if _tempo_segurando < atraso_segurando:
+		return
+	timer.wait_time = velocidade_rapida
+	if texto_completo:
+		_tempo_desde_completa += delta
+		if _tempo_desde_completa >= intervalo_segurando:
+			proxima_linha()
+
+
+func _completar_linha() -> void:
+	timer.stop()
+	text_label.visible_characters = -1
+	texto_completo = true
+	_tempo_desde_completa = 0.0
 
 
 func proxima_linha() -> void:
@@ -81,4 +117,5 @@ func _on_timer_timeout() -> void:
 		timer.start()
 	else:
 		texto_completo = true
+		_tempo_desde_completa = 0.0
 		timer.stop()
