@@ -78,6 +78,8 @@ func _sincronizar_comandos() -> void:
 # ---------------------------------------------------------------------------
 
 func _proximo_passo_terminal(estado: String, _forcar_comando: bool = false) -> String:
+	if _so_objetivo(estado, _forcar_comando):
+		return _objetivo(estado)
 	match estado:
 		"status":
 			return "Primeiro, olhe o terreno: digite %s." % _cmd("git status")
@@ -295,3 +297,55 @@ func _comandos_revelados(_estado_atual: String) -> Array[String]:
 	if not linhas.is_empty():
 		linhas.append("%s: lista os comandos" % _cmd("git help"))
 	return linhas
+
+
+# ---------------------------------------------------------------------------
+# Trilha pedagógica: você faz, objetivos, conceitos e previsões (ver TutoraFase1)
+# ---------------------------------------------------------------------------
+
+## Olhar o estado e o ciclo add/commit já são conhecidos; a novidade é o conflito e a escolha.
+func _estados_voce_faz() -> Array[String]:
+	return ["status", "add", "commit"]
+
+
+func _objetivo(estado: String) -> String:
+	match estado:
+		"status":
+			return "Antes de integrar, confira o estado da sua linha."
+		"merge":
+			return "Traga o trabalho da outra equipe (a branch ajuste) para a sua linha."
+		"diff":
+			return "O merge parou. Descubra o que cada lado fez no selo."
+		"escolher":
+			return "Decida no mundo, nos pedestais: a sua versão, a deles ou as duas."
+		"add":
+			return "Você decidiu. Avise o Git que o conflito do selo está resolvido."
+		"commit":
+			return "Feche o merge com um registro."
+	return super(estado)
+
+
+func _conceito_da_etapa(estado: String) -> String:
+	match estado:
+		"merge":
+			return "Quando as duas linhas mudaram coisas DIFERENTES, o merge junta sozinho. Quando mudaram a MESMA coisa, ele para e pergunta."
+		"diff":
+			return "Num %s, o arquivo traz as duas versões entre marcadores: a sua acima de =======, a da outra branch abaixo." % _conceito("conflito")
+		"escolher":
+			return "Resolver é editar o arquivo para ficar como deve ser: uma versão, a outra ou uma combinação."
+		"add":
+			return "Depois de resolver, o arquivo vai para a caixa: é assim que o Git sabe que o conflito acabou."
+		"commit":
+			return "O merge só termina com um commit, que guarda a decisão que você tomou."
+	return ""
+
+
+func _previsoes() -> Dictionary:
+	return {
+		"merge": {
+			"pergunta": "A sua linha pintou o selo de dourado; a branch ajuste, de azul. O que o git merge ajuste vai fazer?",
+			"opcoes": ["Escolher sozinho a versão mais nova.", "Parar com um CONFLITO e pedir que você decida.", "Apagar a versão da outra equipe."],
+			"correta": 1,
+			"explicacao": "Duas mudanças na mesma coisa: o Git não adivinha. Ele para e devolve a decisão para você.",
+		},
+	}

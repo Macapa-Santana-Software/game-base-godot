@@ -16,6 +16,18 @@ const FASES: Array[String] = [
 ]
 
 ## Indice da fase atual dentro de FASES (0 = Fase 1).
+## Comandos que cada fase APRESENTA (mesma ordem de FASES). Um comando apresentado numa fase é
+## "conhecido" em todas as seguintes: nas etapas "você faz" ele fica liberado (escolher é a habilidade).
+const COMANDOS_APRESENTADOS: Array = [
+	["init", "status", "add", "commit", "log"],
+	["diff", "restore"],
+	["branch", "switch", "merge"],
+	[],
+	[],
+	["revert", "stash"],
+	["reset", "reflog"],
+]
+
 var current_level_index: int = 0
 
 ## Caminho da cena da fase atual.
@@ -25,6 +37,16 @@ func get_current_phase() -> String:
 ## Numero da fase atual para exibicao (Fase 1 = 1).
 func get_current_phase_number() -> int:
 	return current_level_index + 1
+
+## Comandos apresentados nas fases ANTERIORES à cena atual (pela cena, não pelo índice guardado).
+func comandos_conhecidos_antes() -> Array[String]:
+	var cena := get_tree().current_scene
+	var indice := FASES.find(cena.scene_file_path) if cena else -1
+	var conhecidos: Array[String] = []
+	for i in range(maxi(indice, 0)):
+		for comando in COMANDOS_APRESENTADOS[i]:
+			conhecidos.append(str(comando))
+	return conhecidos
 
 ## Existe uma fase depois da atual?
 func has_next_phase() -> bool:

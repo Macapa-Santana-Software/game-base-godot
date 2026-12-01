@@ -77,6 +77,8 @@ func _sincronizar_comandos() -> void:
 # ---------------------------------------------------------------------------
 
 func _proximo_passo_terminal(estado: String, _forcar_comando: bool = false) -> String:
+	if _so_objetivo(estado, _forcar_comando):
+		return _objetivo(estado)
 	match estado:
 		"status":
 			return "Primeiro, veja o estrago: digite %s. Ele lista as runas que mudaram." % _cmd("git status")
@@ -266,3 +268,61 @@ func _comandos_revelados(_estado_atual: String) -> Array[String]:
 	if not linhas.is_empty():
 		linhas.append("%s: lista os comandos" % _cmd("git help"))
 	return linhas
+
+
+# ---------------------------------------------------------------------------
+# Trilha pedagógica: você faz, objetivos, conceitos e previsões (ver TutoraFase1)
+# ---------------------------------------------------------------------------
+
+## Olhar o estado (status) já é conhecido; descartar e preparar repetem restore e add.
+func _estados_voce_faz() -> Array[String]:
+	return ["status", "descartar", "preparar"]
+
+
+func _objetivo(estado: String) -> String:
+	match estado:
+		"status":
+			return "Antes de mexer no mural, olhe o estado da sala. O que o Git vê de diferente?"
+		"diff":
+			return "Você sabe QUAIS runas mudaram. Agora descubra O QUE mudou em cada uma."
+		"restore":
+			return "Desfaça só a corrupção da Oficina. A mudança boa (o mar) tem de ficar."
+		"tirar_palco":
+			return "Uma runa corrompida foi parar no Palco. Tire-a de lá sem perder o resto."
+		"descartar":
+			return "A runa corrompida voltou para a Oficina. Descarte o ruído dela."
+		"preparar":
+			return "Só falta a aurora: coloque a mudança boa no Palco."
+	return super(estado)
+
+
+func _conceito_da_etapa(estado: String) -> String:
+	match estado:
+		"status":
+			return "O Git compara a sala com o último registro. Tudo que difere aparece como modificado."
+		"diff":
+			return "O %s compara duas versões: as linhas com - saíram, as com + entraram. Ele só mostra, não muda nada." % _conceito("diff")
+		"restore", "descartar":
+			return "Restaurar devolve o arquivo ao que está registrado. O que não foi registrado se perde: escolha com cuidado."
+		"tirar_palco":
+			return "O Palco é a %s. Tirar dele não desfaz a mudança: ela volta para a Oficina." % _conceito("staging area")
+		"preparar":
+			return "Preparar é pôr no Palco o que vai entrar no próximo registro."
+	return ""
+
+
+func _previsoes() -> Dictionary:
+	return {
+		"restore": {
+			"pergunta": "A runa do sol está com ruído na Oficina. O que o git restore sol.runa vai fazer?",
+			"opcoes": ["Devolver a cor do último registro (o ruído some de vez).", "Guardar o ruído num commit.", "Mover a runa para o Palco."],
+			"correta": 0,
+			"explicacao": "O restore volta ao que está registrado. O ruído não foi registrado: ele some.",
+		},
+		"tirar_palco": {
+			"pergunta": "A eclipse (corrompida) está no Palco. O que faz o git restore --staged eclipse.runa?",
+			"opcoes": ["Apaga a runa.", "Tira a runa do Palco; ela continua alterada na Oficina.", "Registra a runa."],
+			"correta": 1,
+			"explicacao": "O --staged só tira da caixa. Para descartar a mudança, é outro restore, sem --staged.",
+		},
+	}

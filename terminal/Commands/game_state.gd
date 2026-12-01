@@ -90,6 +90,7 @@ const PROGRESSO_INICIAL := {
 	"dicas_usadas": 0,               # dicas pedidas pelo jogador no desafio
 	"desafio_sem_assistencia": false, # concluído com 0 dicas
 	"status_visto": false,           # o jogador já rodou `git status` ao menos uma vez
+	"log_visto": false,              # o jogador já rodou `git log` (fecho da Fase 1)
 	"erros_consecutivos": 0,         # falhas seguidas, sem nenhum acerto no meio
 	"ajudas_automaticas": 0          # vezes em que a tutora ajudou por perceber dificuldade
 }
@@ -787,7 +788,7 @@ func resetar_para(alvo: String, modo: String = "mixed") -> Dictionary:
 	var origem := obter_head()
 	var perdidos := _arquivos_perdidos(origem, destino)
 	_registro_branch(branch_ativa)["head"] = destino
-	_registrar_reflog("reset", origem, destino, "reset --%s: moving to %s" % [modo, alvo])
+	_registrar_reflog("reset", origem, destino, "moving to %s" % alvo)
 	match modo:
 		"soft":
 			for arquivo in perdidos:

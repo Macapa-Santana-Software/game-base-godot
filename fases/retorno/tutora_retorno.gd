@@ -79,6 +79,8 @@ func _sincronizar_comandos() -> void:
 # ---------------------------------------------------------------------------
 
 func _proximo_passo_terminal(estado: String, _forcar_comando: bool = false) -> String:
+	if _so_objetivo(estado, _forcar_comando):
+		return _objetivo(estado)
 	match estado:
 		"log":
 			return "A ponte foi sabotada por um commit ruim. Primeiro, leia o histórico: %s. O mais recente (%s) é o suspeito." % [_cmd("git log"), _conceito("HEAD")]
@@ -391,3 +393,101 @@ func _comandos_revelados(_estado_atual: String) -> Array[String]:
 	if not linhas.is_empty():
 		linhas.append("%s: lista os comandos" % _cmd("git help"))
 	return linhas
+
+
+# ---------------------------------------------------------------------------
+# Trilha pedagógica: você faz, objetivos, conceitos e previsões (ver TutoraFase1)
+# ---------------------------------------------------------------------------
+
+func _estados_voce_faz() -> Array[String]:
+	if _na_fase_reset():
+		# Recolocar a planta é o ciclo add/commit; recuperar o mapa é combinar reset com o que o reflog mostrou.
+		return ["add_planta", "commit", "recuperar"]
+	# Ler o histórico já é conhecido; o stash pop completa o stash que acabou de ser apresentado.
+	return ["log", "pop"]
+
+
+func _objetivo(estado: String) -> String:
+	match estado:
+		"log":
+			return "A ponte foi sabotada por um commit. Descubra qual, lendo a história."
+		"revert":
+			return "Desfaça o commit ruim sem apagar a história."
+		"desfazer_revert":
+			return "Você desfez um commit bom. Desfaça esse desfazer."
+		"stash":
+			return "O portão só deixa passar com a pasta limpa. Guarde o trabalho pela metade, sem commit."
+		"pop":
+			return "Emergência resolvida. Pegue de volta o trabalho que você guardou."
+		"soft":
+			return "A planta foi registrada cedo demais. Volte um commit, mantendo o trabalho."
+		"add_planta":
+			return "A planta ficou solta. Coloque-a de volta na caixa."
+		"commit":
+			return "A planta está na caixa. Registre-a direito."
+		"hard":
+			return "O experimento não presta. Volte um commit e jogue-o fora de vez."
+		"reflog":
+			return "O mapa sumiu num reset que não foi seu. Descubra por onde o HEAD andou."
+		"recuperar":
+			return "O reflog mostra onde o HEAD estava antes da Purga. Volte para lá."
+	return super(estado)
+
+
+func _conceito_da_etapa(estado: String) -> String:
+	match estado:
+		"log":
+			return "O histórico lista os commits do mais novo (o %s) ao mais antigo, com a mensagem de cada um." % _conceito("HEAD")
+		"revert", "desfazer_revert":
+			return "O %s não apaga nada: cria um commit NOVO com o efeito contrário. Seguro para quem compartilha a história." % _conceito("revert")
+		"stash", "pop":
+			return "O %s é uma prateleira: guarda o que está na pasta e na caixa e deixa tudo limpo, até você pegar de volta." % _conceito("stash")
+		"soft":
+			return "O reset move o ponteiro da branch para trás. Com --soft, o trabalho dos commits descartados fica na caixa."
+		"hard":
+			return "Com --hard, o reset move o ponteiro E apaga o trabalho dos commits descartados. Não pergunta."
+		"add_planta", "commit":
+			return "Depois de um reset --soft, refazer o commit é o ciclo de sempre."
+		"reflog":
+			return "O %s é o diário do HEAD: guarda cada lugar por onde ele passou, inclusive antes de um reset." % _conceito("reflog")
+		"recuperar":
+			return "%s quer dizer: um passo atrás no reflog. Um reset --hard para lá devolve tudo como estava." % _cmd("HEAD@{1}")
+	return ""
+
+
+func _previsoes() -> Dictionary:
+	if _na_fase_reset():
+		return {
+			"soft": {
+				"pergunta": "A planta está no último commit. O que faz o git reset --soft HEAD~1?",
+				"opcoes": ["Volta um commit e a planta fica na caixa.", "Volta um commit e a planta é destruída.", "Cria um commit novo que desfaz a planta."],
+				"correta": 0,
+				"explicacao": "O --soft só move o ponteiro: o trabalho do commit descartado continua na caixa.",
+			},
+			"hard": {
+				"pergunta": "E o git reset --hard HEAD~1 no commit do experimento?",
+				"opcoes": ["Deixa o experimento na caixa.", "Volta um commit e destrói o experimento.", "Não faz nada sem confirmação."],
+				"correta": 1,
+				"explicacao": "O --hard move o ponteiro e apaga o trabalho. Sem pergunta.",
+			},
+			"reflog": {
+				"pergunta": "Um reset --hard apagou o commit do mapa. Ele ainda existe em algum lugar?",
+				"opcoes": ["Não: sumiu para sempre.", "Sim: o Git ainda o guarda, e o reflog mostra onde o HEAD esteve.", "Só se alguém tiver feito backup."],
+				"correta": 1,
+				"explicacao": "Commits descartados continuam guardados por um bom tempo. O reflog é o caminho até eles.",
+			},
+		}
+	return {
+		"revert": {
+			"pergunta": "O último commit (as tábuas ruins) estragou a ponte. O que faz o git revert HEAD?",
+			"opcoes": ["Apaga o commit ruim da história.", "Cria um commit NOVO que desfaz o ruim; a história fica inteira.", "Volta a pasta para o commit anterior e apaga o resto."],
+			"correta": 1,
+			"explicacao": "O revert desfaz criando, não apagando. A história continua contando o que aconteceu.",
+		},
+		"stash": {
+			"pergunta": "A lanterna está na caixa, pela metade. O que o git stash faz com ela?",
+			"opcoes": ["Registra a lanterna num commit.", "Joga a lanterna fora.", "Guarda a lanterna numa prateleira e deixa a pasta limpa."],
+			"correta": 2,
+			"explicacao": "O stash guarda sem registrar. O stash pop devolve depois.",
+		},
+	}

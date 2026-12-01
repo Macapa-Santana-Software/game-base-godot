@@ -52,6 +52,8 @@
 [ext_resource type="Script" path="res://fases/retorno/eco_eidolon.gd" id="902_eco"]
 [ext_resource type="PackedScene" uid="uid://c7tut0ra5cn3a" path="res://Dialogo/Tutora/tutora.tscn" id="t1_tutora"]
 [ext_resource type="Script" uid="uid://dc1gcjhh0prgm" path="res://fases/retorno/tutora_retorno.gd" id="t2_script"]
+[ext_resource type="PackedScene" uid="uid://cr3p0p41n3l0a" path="res://GeneralNodes/PainelRepositorio/painel_repositorio.tscn" id="t4_repo"]
+[ext_resource type="PackedScene" uid="uid://bpr3v1s4o0qz5" path="res://GeneralNodes/Previsao/pergunta_previsao.tscn" id="t5_previsao"]
 
 [sub_resource type="CanvasItemMaterial" id="Mat_soma"]
 blend_mode = 1
@@ -214,10 +216,10 @@ texture = ExtResource("419_e3")
 z_index = 2
 
 [node name="Placa3" type="Label" parent="."]
-offset_left = 848.0
-offset_top = 6.0
+offset_left = 900.0
+offset_top = 36.0
 offset_right = 1332.0
-offset_bottom = 30.0
+offset_bottom = 60.0
 theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
 theme_override_colors/font_outline_color = Color(0.93, 0.9, 0.82, 1)
 theme_override_constants/outline_size = 3
@@ -451,3 +453,7 @@ script = ExtResource("8_tempo")
 [node name="Tutora" parent="." instance=ExtResource("t1_tutora")]
 script = ExtResource("t2_script")
 usar_itens_do_mapa = false
+
+[node name="PainelRepositorio" parent="." instance=ExtResource("t4_repo")]
+
+[node name="PerguntaPrevisao" parent="." instance=ExtResource("t5_previsao")]

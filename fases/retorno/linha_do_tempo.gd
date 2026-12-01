@@ -3,7 +3,7 @@ class_name LinhaDoTempo extends CanvasLayer
 ## painel de objetivos, no canto inferior direito).
 
 const MARGEM_ESQUERDA := 150.0
-const MARGEM_DIREITA := 135.0
+const MARGEM_DIREITA := 148.0  # deixa livre o Painel do Repositório (canto inferior direito)
 const ALTURA := 40.0
 const BASE := 6.0
 

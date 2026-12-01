@@ -64,6 +64,8 @@ func _sincronizar_comandos() -> void:
 # ---------------------------------------------------------------------------
 
 func _proximo_passo_terminal(estado: String, _forcar_comando: bool = false) -> String:
+	if _so_objetivo(estado, _forcar_comando):
+		return _objetivo(estado)
 	match estado:
 		"log":
 			return "Primeiro, olhe o passado desta ponte: digite %s." % _cmd("git log")
@@ -309,3 +311,63 @@ func _comandos_revelados(_estado_atual: String) -> Array[String]:
 	if not linhas.is_empty():
 		linhas.append("%s: lista os comandos" % _cmd("git help"))
 	return linhas
+
+
+# ---------------------------------------------------------------------------
+# Trilha pedagógica: você faz, objetivos, conceitos e previsões (ver TutoraFase1)
+# ---------------------------------------------------------------------------
+
+## O log (Fase 1) e o ciclo add/commit já são conhecidos; voltar para a main é repetir o switch.
+func _estados_voce_faz() -> Array[String]:
+	return ["log", "coletar", "add", "commit", "voltar"]
+
+
+func _objetivo(estado: String) -> String:
+	match estado:
+		"log":
+			return "Antes de consertar, leia a história desta linha. Quem esteve aqui?"
+		"coletar":
+			return "Você está na cópia segura. Pegue a peça da ponte no mapa."
+		"add", "commit":
+			return "Registre a peça da ponte NESTA branch, com o ciclo que você já conhece."
+		"voltar":
+			return "O conserto está registrado na cópia. Volte para a linha principal."
+		"branch":
+			return "Crie uma cópia segura da realidade para consertar a ponte sem arriscar a principal."
+		"switch":
+			return "A cópia existe, mas você ainda está na principal. Entre nela."
+		"merge":
+			return "Traga o conserto da cópia para a linha principal."
+	return super(estado)
+
+
+func _conceito_da_etapa(estado: String) -> String:
+	match estado:
+		"log":
+			return "Cada commit tem um autor e uma mensagem. O comando que lista os commits mostra também quem os fez."
+		"branch":
+			return "Uma %s é só um ponteiro com nome para um commit. Criar uma não copia arquivos e não muda onde você está." % _conceito("branch")
+		"switch", "voltar":
+			return "O %s aponta para a branch em que você está. Trocar de branch move o HEAD, e a pasta passa a mostrar a realidade daquela linha." % _conceito("HEAD")
+		"coletar", "add", "commit":
+			return "Commits feitos aqui só avançam a branch atual. A main continua igual até você integrar."
+		"merge":
+			return "Integrar é trazer os commits de outra branch para a atual. Se a atual não andou, ela só avança até lá (%s)." % _conceito("fast-forward")
+	return ""
+
+
+func _previsoes() -> Dictionary:
+	return {
+		"switch": {
+			"pergunta": "A branch ponte foi criada. O que acontece quando você entra nela com git switch?",
+			"opcoes": ["Os arquivos da main são apagados.", "O HEAD passa a apontar para a ponte; a main fica intacta.", "A ponte é integrada na main."],
+			"correta": 1,
+			"explicacao": "Trocar de branch só muda para onde o HEAD aponta. Nada é apagado nem integrado.",
+		},
+		"merge": {
+			"pergunta": "A main não mudou desde que você criou a ponte. O que o git merge ponte vai fazer?",
+			"opcoes": ["Criar um conflito.", "Apagar a branch ponte.", "Avançar a main até o commit da ponte (fast-forward)."],
+			"correta": 2,
+			"explicacao": "Quando só uma das linhas andou, o Git não precisa juntar nada: a main só avança.",
+		},
+	}

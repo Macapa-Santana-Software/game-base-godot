@@ -24,7 +24,7 @@ static func padrao_fase_1() -> ConfiguracaoTerminal:
 	var config := ConfiguracaoTerminal.new()
 	config.mensagem_boas_vindas = "SISTEMA CENTRAL DE TERMINAL - FASE 1\n" \
 		+ "A IA vai te orientar por aqui. Em dúvida, digite 'git help'."
-	config.comandos = PackedStringArray(["init", "add", "commit", "status", "help"])
+	config.comandos = PackedStringArray(["init", "add", "commit", "status", "log", "help"])
 	return config
 
 
