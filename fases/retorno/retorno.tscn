@@ -240,20 +240,6 @@ text = "O CORREDOR - A lanterna esta na caixa (trabalho pela metade) e o portao
 de inspecao so deixa passar pasta limpa. Ha uma emergencia la dentro."
 autowrap_mode = 3
 
-[node name="Placa3" type="Label" parent="."]
-offset_left = 848.0
-offset_top = 6.0
-offset_right = 1332.0
-offset_bottom = 30.0
-theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
-theme_override_colors/font_outline_color = Color(0.93, 0.9, 0.82, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("10_fonte")
-theme_override_font_sizes/font_size = 6
-text = "CAMARA DO RESET - Dois commits apressados, dois destinos: um deve voltar
-mantendo o trabalho; o outro deve sumir de vez. Cuidado com o que destroi."
-autowrap_mode = 3
-
 [node name="Colisoes" type="StaticBody2D" parent="."]
 collision_layer = 16
 collision_mask = 0
@@ -381,28 +367,11 @@ expand_mode = 1
 [node name="SupEsq" type="Marker2D" parent="Limites"]
 
 [node name="InfDir" type="Marker2D" parent="Limites"]
-position = Vector2(1340, 256)
+position = Vector2(840, 256)
 
 [node name="PrateleiraStash" type="Node2D" parent="."]
 position = Vector2(540, 70)
 script = ExtResource("6_prateleira")
-
-[node name="Planta" type="Node2D" parent="."]
-position = Vector2(950, 100)
-script = ExtResource("4_objeto")
-arquivo = "planta.map"
-aparece_apos = "z3a_setup"
-cor = Color(0.24, 0.86, 0.48, 1)
-rotulo = "planta.map"
-
-[node name="Experimento" type="Node2D" parent="."]
-position = Vector2(1110, 100)
-script = ExtResource("4_objeto")
-arquivo = "experimento.map"
-aparece_apos = "z3b_setup"
-cor = Color(0.85, 0.26, 0.23, 1)
-rotulo = "experimento.map"
-glifo = 1
 
 [node name="Alavanca" type="Area2D" parent="."]
 position = Vector2(760, 70)
@@ -430,31 +399,6 @@ theme_override_fonts/font = ExtResource("10_fonte")
 theme_override_font_sizes/font_size = 6
 horizontal_alignment = 1
 
-[node name="AltarRetorno" type="Area2D" parent="."]
-position = Vector2(1030, 200)
-script = ExtResource("5_interacao")
-tipo = "altar"
-texto_aviso = "ENTER: Altar de Retorno (desfaz o erro)"
-
-[node name="Forma" type="CollisionShape2D" parent="AltarRetorno"]
-shape = SubResource("Forma_interacao")
-
-[node name="Marca" type="Sprite2D" parent="AltarRetorno"]
-position = Vector2(0, -6)
-texture = ExtResource("410_altar")
-
-[node name="Aviso" type="Label" parent="AltarRetorno"]
-theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
-theme_override_colors/font_outline_color = Color(0.93, 0.9, 0.82, 1)
-theme_override_constants/outline_size = 3
-offset_left = -100.0
-offset_top = -34.0
-offset_right = 100.0
-offset_bottom = -20.0
-theme_override_fonts/font = ExtResource("10_fonte")
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="ObeliscoArea1" parent="." instance=ExtResource("14_obelisco")]
 position = Vector2(110, 128)
 textura_inativa = ExtResource("423_obi")
@@ -470,13 +414,8 @@ position = Vector2(720, 190)
 textura_inativa = ExtResource("423_obi")
 textura_ativa = ExtResource("424_oba")
 
-[node name="ObeliscoArea3" parent="." instance=ExtResource("14_obelisco")]
-position = Vector2(950, 200)
-textura_inativa = ExtResource("423_obi")
-textura_ativa = ExtResource("424_oba")
-
 [node name="PortalSaida" parent="." instance=ExtResource("15_saida")]
-position = Vector2(1290, 128)
+position = Vector2(805, 128)
 
 [node name="Jersey1" type="Sprite2D" parent="."]
 position = Vector2(180, 90)
@@ -518,16 +457,6 @@ position = Vector2(870, 248)
 texture = ExtResource("412_pilar")
 offset = Vector2(0, -26.0)
 
-[node name="Pilar5" type="Sprite2D" parent="."]
-position = Vector2(1100, 248)
-texture = ExtResource("412_pilar")
-offset = Vector2(0, -26.0)
-
-[node name="Pilar6" type="Sprite2D" parent="."]
-position = Vector2(1250, 248)
-texture = ExtResource("412_pilar")
-offset = Vector2(0, -26.0)
-
 [node name="Caixa1" type="Sprite2D" parent="."]
 position = Vector2(470, 205)
 texture = ExtResource("414_cx1")
@@ -541,11 +470,6 @@ offset = Vector2(0, -8.0)
 [node name="Caixa3" type="Sprite2D" parent="."]
 position = Vector2(860, 60)
 texture = ExtResource("414_cx1")
-offset = Vector2(0, -8.0)
-
-[node name="Caixa4" type="Sprite2D" parent="."]
-position = Vector2(1250, 222)
-texture = ExtResource("415_cx2")
 offset = Vector2(0, -8.0)
 
 [node name="Caixa5" type="Sprite2D" parent="."]
@@ -633,13 +557,6 @@ id_nota = &"f6_carta_revert"
 tipo = "carta"
 fase = 6
 
-[node name="NotaAta" type="Area2D" parent="."]
-position = Vector2(1190, 60)
-script = ExtResource("900_nota")
-id_nota = &"f6_ata_purga"
-tipo = "ata"
-fase = 6
-
 [node name="Player" parent="." instance=ExtResource("11_player")]
 position = Vector2(40, 128)
 
@@ -650,7 +567,7 @@ visible = false
 config = ExtResource("9_config")
 
 [node name="ManualSistema" parent="." instance=ExtResource("16_manual")]
-comandos = Array[String](["log", "status", "revert", "stash", "reset", "add", "commit"])
+comandos = Array[String](["log", "status", "revert", "stash"])
 
 [node name="LinhaDoTempo" type="CanvasLayer" parent="."]
 script = ExtResource("8_tempo")

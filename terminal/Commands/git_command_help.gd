@@ -5,7 +5,7 @@ class_name GitCommand_Help extends GitCommand
 
 ## Ordem de exibição. Os 4 primeiros são os da Fase 1 (a saída dela não muda); os demais
 ## aparecem depois, na ordem em que a fase os declarou.
-const ORDEM: Array[String] = ["init", "status", "add", "commit", "log", "branch", "switch", "merge", "diff", "restore", "revert", "reset", "stash"]
+const ORDEM: Array[String] = ["init", "status", "add", "commit", "log", "branch", "switch", "merge", "diff", "restore", "revert", "stash", "reset", "reflog"]
 
 const USO := {
 	"init": "git init",
@@ -21,6 +21,7 @@ const USO := {
 	"revert": "git revert <commit>",
 	"reset": "git reset [--soft|--hard] <commit>",
 	"stash": "git stash  |  git stash pop",
+	"reflog": "git reflog",
 }
 
 const RESUMO := {
@@ -37,6 +38,7 @@ const RESUMO := {
 	"revert": "desfaz um commit criando um commit novo (a história fica intacta)",
 	"reset": "volta o HEAD no tempo: --soft mantém o trabalho, --hard o destrói",
 	"stash": "guarda o trabalho pela metade numa prateleira; stash pop o devolve",
+	"reflog": "lista por onde o HEAD andou, até o que um reset apagou (HEAD@{n})",
 }
 
 ## Comandos da fase atual; o interpretador preenche ao configurar a fase.

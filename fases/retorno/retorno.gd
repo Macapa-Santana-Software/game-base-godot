@@ -1,13 +1,16 @@
 extends Node2D
-## Fase 6 — Tutorial: "Ponto de Retorno" (comandos revert, stash e reset).
+## Script de DUAS fases que dividem o cenário de concreto (escolhidas pelo export `variante`):
 ##
-## Três áreas em fila, um comando novo em cada, usando o repositório REAL (GameState):
+## Fase 6 — "Ponto de Retorno" (variante "retorno"): desfazer SEM apagar.
 ##   1. A Ponte       git log + git revert      um commit ruim sabotou a ponte
 ##   2. O Corredor    git stash + stash pop     trabalho pela metade e uma emergência
-##   3. A Câmara      git reset --soft / --hard dois commits apressados, dois destinos
 ##
-## A fase NÃO fecha a história: ao fim, a linha do tempo mostra um commit fantasma que o jogador
-## não criou e não consegue ler. O portal abre, mas a pergunta fica (assunto de fases futuras).
+## Fase 7 — "A Câmara do Reset" (variante "reset"): desfazer APAGANDO, e a rede de segurança.
+##   3. A Câmara      git reset --soft / --hard dois commits apressados, dois destinos
+##   4. A Purga       git reflog + reset        um reset --hard que não foi seu apaga o mapa da saída
+##
+## A Fase 7 NÃO fecha a história: ao fim, o log mostra um commit fantasma que o jogador não criou
+## e não consegue ler. O portal abre, mas a pergunta fica (assunto da fase final).
 ##
 ## Esta cena só reage: o progresso e os fatos moram em EstadoRetorno (lidos do GameState).
 ## A IA é a da Fase 1 (TutoraFase1), com o roteiro desta fase (TutoraRetorno).
@@ -15,14 +18,20 @@ extends Node2D
 ## Emitido a cada mudança do repositório ou da jornada (os filhos redesenham/reavaliam).
 signal mudou
 ## Momentos da história para a IA comentar: "z1_ok", "z2_ok", "soft_ok", "commit_ok",
-## "z3b_setup", "hard_ok", "alavanca", "restaurou".
+## "z3b_setup", "hard_ok", "purga", "reflog_ok", "alavanca", "restaurou".
 signal evento(nome: String)
 
 ## Flags que, ao virarem verdadeiras, geram um `evento` (uma vez cada).
-const MARCOS: Array[String] = ["z1_ok", "z2_ok", "soft_ok", "commit_ok", "z3b_setup", "hard_ok"]
+const MARCOS: Array[String] = ["z1_ok", "z2_ok", "soft_ok", "commit_ok", "z3b_setup", "hard_ok", "purga", "reflog_ok"]
+## Segundos entre fechar o terminal (depois do reset --hard do jogador) e a Purga.
+const ATRASO_PURGA := 1.2
 
-@onready var porta_inspecao: PortaMural = $Portas/PortaInspecao
-@onready var porta_camara: PortaMural = $Portas/PortaCamara
+## "retorno" (Fase 6: revert e stash) ou "reset" (Fase 7: reset e reflog).
+@export_enum("retorno", "reset") var variante: String = "retorno"
+
+## A porta da inspeção só existe no Corredor (Fase 6). A da Câmara fica sempre fechada: é o fim do
+## Corredor na Fase 6 e a parede de entrada da Câmara na Fase 7.
+@onready var porta_inspecao: PortaMural = get_node_or_null("Portas/PortaInspecao")
 @onready var portal: ExitArea = $PortalSaida
 @onready var victory_screen: CanvasLayer = $VictoryScreen
 @onready var limite_sup_esq: Marker2D = $Limites/SupEsq
@@ -40,13 +49,14 @@ const MARCOS: Array[String] = ["z1_ok", "z2_ok", "soft_ok", "commit_ok", "z3b_se
 var fase_concluida: bool = false
 var _terminal_aberto: bool = false
 var _final_pendente: bool = false
+var _purga_pendente: bool = false
 var _marcos_avisados: Dictionary = {}
 
 
 func _enter_tree() -> void:
 	add_to_group("fase_6")
 	# O repositório da fase é montado antes dos filhos (a tutora da cena já o encontra pronto).
-	EstadoRetorno.construir()
+	EstadoRetorno.construir(variante)
 
 
 func _ready() -> void:
@@ -64,6 +74,7 @@ func _ready() -> void:
 	GameState.arquivos_preparados.connect(_on_repositorio_mudou.unbind(1))
 	GameState.arquivo_coletado.connect(_on_repositorio_mudou.unbind(1))
 	GameState.log_consultado.connect(_on_log_consultado)
+	GameState.reflog_consultado.connect(_on_reflog_consultado)
 	GameState.terminal_aberto.connect(func() -> void: _terminal_aberto = true)
 	GameState.terminal_fechado.connect(_on_terminal_fechado)
 
@@ -76,7 +87,18 @@ func _ready() -> void:
 ## Espera o terminal fechar (o diálogo pausa o jogo).
 func _on_terminal_fechado() -> void:
 	_terminal_aberto = false
+	_tentar_purga.call_deferred()
 	_tentar_final.call_deferred()
+
+
+## A Purga (Fase 7) acontece com o terminal fechado: o jogador VÊ o mapa virar poeira, sem ter digitado nada.
+func _tentar_purga() -> void:
+	if not _purga_pendente or _terminal_aberto:
+		return
+	_purga_pendente = false
+	await get_tree().create_timer(ATRASO_PURGA).timeout
+	EstadoRetorno.executar_purga()
+	notificar()
 
 
 func _tentar_final() -> void:
@@ -118,6 +140,12 @@ func _on_log_consultado(_branch: String) -> void:
 	notificar()
 
 
+func _on_reflog_consultado() -> void:
+	if EstadoRetorno.flag("purga"):
+		EstadoRetorno.marcar("reflog_visto")
+	notificar()
+
+
 func _on_repositorio_mudou() -> void:
 	notificar()
 
@@ -131,15 +159,25 @@ func notificar() -> void:
 		if EstadoRetorno.flag(marco) and not _marcos_avisados.get(marco, false):
 			_marcos_avisados[marco] = true
 			evento.emit(marco)
-			if marco == "hard_ok":
+			if marco == "hard_ok" and variante == EstadoRetorno.VARIANTE_RESET:
+				_purga_pendente = true
+				_tentar_purga()
+			if marco == "reflog_ok":
 				_final_pendente = true
 				_tentar_final()
 
 
+## A fase terminou? (Fase 6: trabalho de volta depois da emergência. Fase 7: o mapa recuperado.)
+func concluida() -> bool:
+	if variante == EstadoRetorno.VARIANTE_RESET:
+		return EstadoRetorno.flag("reflog_ok")
+	return EstadoRetorno.flag("z2_ok")
+
+
 func _atualizar_mundo() -> void:
-	porta_inspecao.definir_aberta(EstadoRetorno.flag("inspecao_ok"))
-	porta_camara.definir_aberta(EstadoRetorno.flag("z2_ok"))
-	if EstadoRetorno.flag("hard_ok") and portal.locked:
+	if porta_inspecao:
+		porta_inspecao.definir_aberta(EstadoRetorno.flag("inspecao_ok"))
+	if concluida() and portal.locked:
 		portal.unlock()
 
 
@@ -147,7 +185,7 @@ func _on_portal_unlocked_entered() -> void:
 	if fase_concluida:
 		return
 	fase_concluida = true
-	print("[Fase 6] CONDIÇÃO DE VITÓRIA ATINGIDA!")
+	print("[%s] CONDIÇÃO DE VITÓRIA ATINGIDA!" % name)
 	victory_screen.mostrar()
 
 

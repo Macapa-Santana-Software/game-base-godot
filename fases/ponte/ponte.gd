@@ -112,7 +112,7 @@ func _on_portal_unlocked_entered() -> void:
 	if fase_concluida:
 		return
 	fase_concluida = true
-	print("[Fase 2] CONDIÇÃO DE VITÓRIA ATINGIDA!")
+	print("[Ponte] CONDIÇÃO DE VITÓRIA ATINGIDA!")
 	victory_screen.mostrar()
 
 

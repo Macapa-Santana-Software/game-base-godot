@@ -9,4 +9,4 @@ mensagem_boas_vindas = "SISTEMA CENTRAL DE TERMINAL - FASE 6\nA IA vai te orient
 prompt = "dev@retorno:~$"
 cor_prompt = Color(0.24, 1, 0.61, 1)
 texto_do_campo = "Digite um comando Git..."
-comandos = PackedStringArray("help", "status", "log", "add", "commit", "revert", "stash", "reset")
+comandos = PackedStringArray("help", "status", "log", "add", "commit", "revert", "stash")

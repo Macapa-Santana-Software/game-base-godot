@@ -1,19 +1,22 @@
 class_name TutoraRetorno extends TutoraFase1
-## A IA da Fase 6 ("Ponto de Retorno"): mesma tutora da Fase 1 (quadro, balão, falas no terminal),
-## com o roteiro de revert, stash e reset. A etapa vem do EstadoRetorno (fatos do repositório real).
+## A IA das Fases 6 e 7 (mesmo cenário, variantes do EstadoRetorno): mesma tutora da Fase 1 (quadro,
+## balão, falas no terminal). A etapa vem do EstadoRetorno (fatos do repositório real).
 ##
 ## História: todo commit é um marco no tempo. Errar é normal; o Git deixa voltar atrás, mas cada
-## jeito de voltar tem um custo. Três jeitos, três áreas:
-##   revert  desfaz um commit CRIANDO outro (a história continua inteira)
-##   stash   guarda o trabalho pela metade numa prateleira para resolver outra coisa
-##   reset   volta o ponteiro no tempo: --soft mantém o trabalho, --hard o destrói
+## jeito de voltar tem um custo.
+##   Fase 6 (desfazer SEM apagar)  revert: desfaz um commit CRIANDO outro (a história continua inteira)
+##                                 stash:  guarda o trabalho pela metade numa prateleira
+##   Fase 7 (desfazer APAGANDO)    reset:  volta o ponteiro no tempo: --soft mantém o trabalho, --hard o destrói
+##                                 reflog: a rede de segurança que lembra até o que o --hard apagou
 ##
-## A fase não fecha a história: no fim aparece um commit fantasma que não é do jogador.
+## A Fase 7 não fecha a história: no fim aparece um commit fantasma que não é do jogador.
 ##
-## Etapas: log -> revert (-> desfazer_revert) -> stash -> alavanca -> pop -> soft
-##         -> add_planta/commit -> hard -> concluido (e "restaurar" quando uma câmara fica sem saída).
+## Etapas da Fase 6: log -> revert (-> desfazer_revert) -> stash -> alavanca -> pop -> concluido.
+## Etapas da Fase 7: soft -> add_planta/commit -> hard -> reflog -> recuperar -> concluido
+##                   (e "restaurar" quando a câmara fica sem saída).
 
-const INTRO := "Todo commit é um marco no tempo, e errar é normal: o Git deixa voltar atrás. Mas cada jeito de voltar tem um custo, e hoje você vai conhecer três: revert, stash e reset."
+const INTRO := "Todo commit é um marco no tempo, e errar é normal: o Git deixa voltar atrás. Mas cada jeito de voltar tem um custo. Hoje, dois jeitos que NÃO apagam nada: revert e stash."
+const INTRO_RESET := "Agora o jeito perigoso de voltar atrás: o reset, que move o ponteiro e pode apagar trabalho. E a rede de segurança que quase ninguém conhece: o reflog."
 
 var _fase: Node
 
@@ -32,7 +35,16 @@ func _ready() -> void:
 		var eco := _fase.get_node_or_null("EcoEidolon") as EcoEidolon
 		if eco:
 			eco.fugiu.connect(_on_eco_fugiu)
-	_dizer.call_deferred(INTRO + " Abra o terminal no Obelisco (T).")
+	GameState.reflog_consultado.connect(_on_reflog)
+	_dizer.call_deferred(_intro() + " Abra o terminal no Obelisco (T).")
+
+
+func _na_fase_reset() -> bool:
+	return EstadoRetorno.variante() == EstadoRetorno.VARIANTE_RESET
+
+
+func _intro() -> String:
+	return INTRO_RESET if _na_fase_reset() else INTRO
 
 
 # ---------------------------------------------------------------------------
@@ -44,13 +56,17 @@ func _estado() -> String:
 
 
 func _sincronizar_comandos() -> void:
-	var liberados: Array[String] = ["status", "log", "revert"]
-	if EstadoRetorno.flag("z1_ok"):
-		liberados.append("stash")
-	if EstadoRetorno.flag("z2_ok"):
+	var liberados: Array[String] = ["status", "log"]
+	if _na_fase_reset():
 		liberados.append("reset")
-	if EstadoRetorno.flag("soft_ok"):
-		liberados.append_array(["add", "commit"])
+		if EstadoRetorno.flag("soft_ok"):
+			liberados.append_array(["add", "commit"])
+		if EstadoRetorno.flag("purga"):
+			liberados.append("reflog")
+	else:
+		liberados.append("revert")
+		if EstadoRetorno.flag("z1_ok"):
+			liberados.append("stash")
 	var mudou := not GameState.liberacao_progressiva or liberados != GameState.comandos_liberados
 	GameState.liberacao_progressiva = true
 	GameState.comandos_liberados = liberados
@@ -86,8 +102,14 @@ func _proximo_passo_terminal(estado: String, _forcar_comando: bool = false) -> S
 			return "A planta está na caixa. Registre-a como deve ser: %s." % _cmd("git commit -m \"planta\"")
 		"hard":
 			return "O experimento é lixo. Volte um commit E jogue-o fora de vez: %s. Cuidado: o %s não pergunta." % [_cmd("git reset --hard HEAD~1"), _cmd("--hard")]
+		"reflog":
+			return "O mapa da saída sumiu num %s que não foi seu. Mas o Git quase nunca esquece: veja por onde o HEAD andou com %s." % [_cmd("reset --hard"), _cmd("git reflog")]
+		"recuperar":
+			return "No reflog, %s é o passo anterior: o HEAD de antes da Purga. Volte até ele: %s." % [_cmd("HEAD@{1}"), _cmd("git reset --hard HEAD@{1}")]
 		"concluido":
-			return "Câmara limpa! Saia do terminal (Esc) e vá até o portal."
+			if _na_fase_reset():
+				return "Mapa recuperado! Saia do terminal (Esc) e vá até o portal."
+			return "Trabalho de volta e emergência resolvida! Saia do terminal (Esc) e vá até o portal."
 	return ""
 
 
@@ -99,9 +121,9 @@ func _on_terminal_aberto() -> void:
 
 	var linhas: Array = []
 	if _primeira_vez("terminal"):
-		linhas.append(INTRO)
+		linhas.append(_intro())
 		linhas.append("A linha do tempo, embaixo, mostra os commits. %s é onde você está agora; fantasmas são marcos que ficaram para trás." % _conceito("HEAD"))
-		var lembranca := _lembrar_escolha()
+		var lembranca := "" if _na_fase_reset() else _lembrar_escolha()
 		if not lembranca.is_empty():
 			linhas.append(lembranca)
 	linhas.append(_proximo_passo_terminal(_estado()))
@@ -132,6 +154,16 @@ func _on_log(_branch: String) -> void:
 	var linhas: Array = []
 	if _primeira_vez("log"):
 		linhas.append("Cada linha é um %s, do mais recente ao mais antigo. O último, %s, é o culpado pela ponte quebrada." % [_conceito("commit"), _cmd("Tábuas novas (ruins)")])
+	linhas.append(_proximo_passo_terminal(_estado()))
+	_falar(linhas)
+	_atualizar_quadro()
+
+
+func _on_reflog() -> void:
+	GameState.progresso_tutoria["erros_consecutivos"] = 0
+	var linhas: Array = []
+	if _primeira_vez("reflog"):
+		linhas.append("O %s é o diário do HEAD: cada linha é um lugar por onde ele passou, do mais recente (%s) ao mais antigo. Até os commits que um reset deixou para trás continuam aqui." % [_cmd("git reflog"), _cmd("HEAD@{0}")])
 	linhas.append(_proximo_passo_terminal(_estado()))
 	_falar(linhas)
 	_atualizar_quadro()
@@ -228,7 +260,7 @@ func _on_evento(nome: String) -> void:
 		"alavanca":
 			linhas.append("Emergência resolvida. Agora volte ao terminal e recupere o seu trabalho.")
 		"z2_ok":
-			linhas.append("Trabalho de volta, e o caminho para a Câmara do Reset abriu. Aqui estão dois commits apressados e dois destinos diferentes. Um está pela frente: a planta.")
+			linhas.append("Trabalho de volta! Revert e stash: dois jeitos de voltar atrás sem apagar nada. O portal, no fim do corredor, acendeu.")
 		"soft_ok":
 			linhas.append("O commit sumiu da linha, mas o trabalho está salvo. Era a ideia: refazer o commit direito.")
 			linhas.append(_proximo_passo_terminal(_estado()))
@@ -237,8 +269,13 @@ func _on_evento(nome: String) -> void:
 		"z3b_setup":
 			linhas.append(_proximo_passo_terminal(_estado()))
 		"hard_ok":
-			linhas.append("O experimento sumiu de vez. Veja a linha do tempo: um marco deixado para trás não desaparece, vira fantasma. E há um fantasma que NÃO é seu, com a mensagem ilegível.")
-			linhas.append("Dê um %s: o hash existe, mas nenhuma branch aponta para ele." % _cmd("git log"))
+			linhas.append("O experimento sumiu de vez. Veja a linha do tempo: um marco deixado para trás vira fantasma. Saia do terminal (Esc)...")
+		"purga":
+			linhas.append("O chão tremeu! Alguém fez um %s na câmara inteira. O mapa da saída e a sua planta viraram poeira." % _cmd("reset --hard"))
+			linhas.append("Calma. Um commit descartado não some na hora: o Git ainda guarda por onde o HEAD andou. Volte ao Obelisco e use %s." % _cmd("git reflog"))
+		"reflog_ok":
+			linhas.append("Tudo de volta: o mapa e a planta. O reset apagou o caminho, mas o reflog lembrou. Nada que foi registrado precisa se perder.")
+			linhas.append("Mas há um fantasma no %s que NÃO é seu, com a mensagem ilegível. O hash existe, e nenhuma branch aponta para ele." % _cmd("git log"))
 			linhas.append("Isso não era nosso... Mas fica para depois. Por hoje, vá até o portal.")
 		"restaurou":
 			linhas.append("A câmara voltou ao começo. Sem problema: errar faz parte, e agora você viu o que o reset faz.")
@@ -295,7 +332,7 @@ func _texto_balao_para(estado: String) -> String:
 		"restaurar":
 			return "Câmara sem saída. Use o Altar de Retorno (ENTER)."
 		"concluido":
-			return "Câmara limpa! Atravesse até o portal."
+			return "Pronto! Atravesse até o portal."
 	return "O próximo passo está no quadro. Volte a um Obelisco (T) quando quiser."
 
 
@@ -323,8 +360,12 @@ func _texto_do_quadro(estado: String) -> String:
 			return "Registre a planta:\n%s" % _cmd("git commit -m \"planta\"")
 		"hard":
 			return "Volte e jogue o\nexperimento fora:\n%s" % _cmd("git reset --hard HEAD~1")
+		"reflog":
+			return "O mapa sumiu!\nVeja por onde o HEAD andou:\n%s" % _cmd("git reflog")
+		"recuperar":
+			return "Volte ao HEAD de antes\nda Purga:\n%s" % _cmd("git reset --hard HEAD@{1}")
 		"concluido":
-			return "Câmara limpa!\nVá até o portal, que acendeu."
+			return "Pronto!\nVá até o portal, que acendeu."
 	return ""
 
 
@@ -339,6 +380,8 @@ func _comandos_revelados(_estado_atual: String) -> Array[String]:
 		linhas.append("%s: guarda / devolve" % _cmd("git stash [pop]"))
 	if "reset" in liberados:
 		linhas.append("%s: volta o HEAD" % _cmd("git reset --soft|--hard"))
+	if "reflog" in liberados:
+		linhas.append("%s: por onde o HEAD andou" % _cmd("git reflog"))
 	if "add" in liberados:
 		linhas.append("%s: põe na caixa" % _cmd("git add nome"))
 	if "commit" in liberados:

@@ -1,7 +1,6 @@
 extends Node
-## Teste da Fase 6 ("Ponto de Retorno"): joga a fase inteira pelo INTERPRETADOR do terminal (o
-## caminho real do jogador), com os erros típicos no meio: revert do commit errado, reset --hard
-## que destrói a planta, reset --soft no lugar do --hard. Rode a cena (F6) e leia o Output; o
+## Teste da Fase 6 ("Ponto de Retorno": revert e stash): joga a fase inteira pelo INTERPRETADOR do
+## terminal (o caminho real do jogador), com o erro típico no meio: revert do commit errado. Rode a cena (F6) e leia o Output; o
 ## resultado também vai para %TEMP%/fase6_fluxo_teste.txt. Sai com código 1 se algo falhar.
 
 const ARQUIVO_SAIDA := "fase6_fluxo_teste.txt"
@@ -45,7 +44,7 @@ func _frames() -> void:
 func _novo_terminal() -> TerminalCommandInterpreter:
 	var terminal := TerminalCommandInterpreter.new()
 	add_child(terminal)
-	terminal.configurar_comandos(["help", "status", "log", "add", "commit", "revert", "stash", "reset"])
+	terminal.configurar_comandos(["help", "status", "log", "add", "commit", "revert", "stash", "reset", "reflog"])
 	return terminal
 
 
@@ -97,45 +96,10 @@ func _jornada_completa() -> void:
 	terminal.execute_command("git stash pop")
 	await _frames()
 	_ok(EstadoRetorno.flag("z2_ok") and "lanterna.map" in GameState.staging_area, "stash pop devolve a lanterna e conclui a Área 2")
-	_ok(camara.aberta, "o portão da Câmara do Reset abre")
-	_ok(EstadoRetorno.flag("z3a_setup") and GameState.historico()[0]["mensagem"] == "Planta apressada", "a Câmara monta o commit apressado da planta")
-	_ok(EstadoRetorno.etapa() == "soft", "etapa: reset --soft")
-
-	# --- Área 3: reset (erro primeiro: --hard destrói a planta)
-	terminal.execute_command("git reset --hard HEAD~1")
-	await _frames()
-	_ok(not EstadoRetorno.existe("planta.map") and EstadoRetorno.etapa() == "restaurar", "reset --hard destrói a planta e a câmara fica sem saída")
-	_ok(EstadoRetorno.restaurar_camara(), "o Altar de Retorno restaura a câmara")
-	await _frames()
-	_ok(EstadoRetorno.etapa() == "soft" and EstadoRetorno.versionado("planta.map"), "a câmara volta ao começo")
-
-	terminal.execute_command("git reset --soft HEAD~1")
-	await _frames()
-	_ok(EstadoRetorno.flag("soft_ok") and EstadoRetorno.na_caixa("planta.map"), "reset --soft volta o commit e mantém a planta na caixa")
-	_ok(EstadoRetorno.etapa() == "commit" and "commit" in GameState.comandos_liberados, "etapa: recommit (comando liberado)")
-	terminal.execute_command("git commit -m \"planta\"")
-	await _frames()
-	_ok(EstadoRetorno.flag("commit_ok") and EstadoRetorno.versionado("planta.map"), "a planta é registrada direito")
-	_ok(EstadoRetorno.flag("z3b_setup") and GameState.historico()[0]["mensagem"] == "Experimento arriscado", "aparece o commit do experimento")
-	_ok(EstadoRetorno.etapa() == "hard", "etapa: reset --hard")
-
-	# --- erro: --soft no lugar do --hard
-	terminal.execute_command("git reset --soft HEAD~1")
-	await _frames()
-	_ok(EstadoRetorno.na_caixa("experimento.map") and EstadoRetorno.etapa() == "restaurar", "reset --soft não destrói o experimento: a câmara pede restauração")
-	_ok(EstadoRetorno.restaurar_camara(), "o altar restaura de novo")
-	await _frames()
-	_ok(EstadoRetorno.etapa() == "hard", "de volta à etapa do --hard")
-	_ok(portal.locked, "o portal ainda está bloqueado")
-
-	terminal.execute_command("git reset --hard HEAD~1")
-	await _frames()
-	_ok(EstadoRetorno.flag("hard_ok") and not EstadoRetorno.existe("experimento.map"), "reset --hard destrói o experimento")
-	_ok(EstadoRetorno.versionado("planta.map"), "a planta continua no histórico")
-	_ok(not portal.locked and EstadoRetorno.etapa() == "concluido", "o portal abre e a fase conclui")
-	var fantasma: Dictionary = GameState.commits.back()
-	_ok(fantasma.get("misterio", false) and GameState.obter_head() != fantasma["id"], "o gancho aberto: um commit fantasma ilegível que o jogador não criou")
-	_ok(GameState.historico().filter(func(c): return c["id"] == fantasma["id"]).is_empty(), "o fantasma não faz parte do histórico (nenhuma branch o alcança)")
+	_ok(not camara.aberta, "a porta da Câmara continua fechada (ela é o fim do Corredor nesta fase)")
+	_ok(EstadoRetorno.etapa() == "concluido" and not portal.locked, "revert + stash: a fase conclui e o portal abre")
+	_ok(not EstadoRetorno.flag("z3a_setup") and GameState.historico()[0]["mensagem"] != "Planta apressada", "a Câmara do Reset não é montada nesta fase")
+	_ok("reset" not in GameState.comandos_liberados, "o reset não é liberado no Ponto de Retorno")
 
 	fase.queue_free()
 	terminal.queue_free()

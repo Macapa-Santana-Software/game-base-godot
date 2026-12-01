@@ -1,5 +1,8 @@
 class_name EstadoRetorno extends RefCounted
-## Fase 6 — "Ponto de Retorno": fatos e progresso da fase.
+## Fatos e progresso de DUAS fases que usam o mesmo cenário e o repositório real:
+##   * "retorno" (Fase 6, Ponto de Retorno): a Ponte (revert) e o Corredor (stash);
+##   * "reset"   (Fase 7, A Câmara do Reset): a Câmara (reset --soft/--hard) e a Purga (reflog).
+## A variante vem da cena (export `variante` do script da fase) e fica guardada no progresso.
 ##
 ## Esta fase usa o repositório REAL (GameState: revert, reset, stash). Aqui ficam:
 ##   * as consultas ("a ponte está sólida?", "o experimento foi destruído?"), sempre lidas do GameState;
@@ -7,10 +10,12 @@ class_name EstadoRetorno extends RefCounted
 ##   * `avancar()`, que é chamado a cada mudança do repositório: marca as etapas concluídas e
 ##     monta as situações da fase (o trabalho pela metade, os commits apressados da Câmara do Reset).
 ##
-## Jornada (3 áreas, um comando por área):
+## Jornada da variante "retorno":
 ##   1. Ponte      git log -> git revert HEAD            (desfaz um commit SEM apagar a história)
 ##   2. Corredor   git stash -> alavanca -> stash pop    (guarda o trabalho pela metade)
+## Jornada da variante "reset":
 ##   3. Câmara     reset --soft (mantém o trabalho) -> commit -> reset --hard (destrói de vez)
+##   4. Purga      um reset --hard que NÃO foi do jogador apaga o mapa -> git reflog -> reset --hard HEAD@{1}
 
 const CHAVE := "retorno"
 
@@ -20,6 +25,11 @@ const ARQ_RUIM := "tabuas_ruins.map"
 const ARQ_LANTERNA := "lanterna.map"
 const ARQ_PLANTA := "planta.map"
 const ARQ_EXPERIMENTO := "experimento.map"
+const ARQ_CAMARA := "camara.map"
+const ARQ_MAPA := "mapa_saida.map"
+
+const VARIANTE_RETORNO := "retorno"
+const VARIANTE_RESET := "reset"
 
 ## O autor do commit fantasma, em base64 ("E." → "RS4="): a assinatura de Elian, codificada. A Fase 7 a decifra.
 const AUTOR_FANTASMA := "RS4="
@@ -27,6 +37,8 @@ const AUTOR_FANTASMA := "RS4="
 const MSG_RUIM := "Tábuas novas (ruins)"
 const MSG_PLANTA := "Planta apressada"
 const MSG_EXPERIMENTO := "Experimento arriscado"
+const MSG_CAMARA := "Estrutura da câmara"
+const MSG_MAPA := "Mapa da saída"
 
 static var _ocupado: bool = false
 
@@ -34,6 +46,11 @@ static var _ocupado: bool = false
 # ---------------------------------------------------------------------------
 # Estado persistido (sobrevive a recarregar a cena; zerado em reset_fase)
 # ---------------------------------------------------------------------------
+
+## "retorno" ou "reset" (ver o cabeçalho).
+static func variante() -> String:
+	return str(_dados().get("variante", VARIANTE_RETORNO))
+
 
 static func construido() -> bool:
 	return GameState.progresso_tutoria.has(CHAVE)
@@ -67,15 +84,22 @@ static func guardar_id(chave: String, valor: String) -> void:
 
 ## Cria o histórico inicial da fase (zera o repositório: cada tutorial é independente).
 ## Só age se a fase ainda não foi montada, então recarregar a cena (derrota) não refaz nada.
-static func construir() -> void:
+static func construir(qual: String = VARIANTE_RETORNO) -> void:
 	if construido():
 		return
 	# As escolhas da história (ex.: como o jogador resolveu o conflito da Fase 5) atravessam este reset.
 	var escolhas := GameState.escolhas_historia.duplicate(true)
 	GameState.resetar_repositorio()
 	GameState.escolhas_historia = escolhas
-	GameState.progresso_tutoria[CHAVE] = {"flags": {}, "ids": {}}
+	GameState.progresso_tutoria[CHAVE] = {"flags": {}, "ids": {}, "variante": qual}
 	GameState.git_inicializado = true
+	if qual == VARIANTE_RESET:
+		# A Câmara começa direto: a história de base tem o mapa da saída (que a Purga vai apagar).
+		guardar_id("estrutura", _commitar(ARQ_CAMARA, MSG_CAMARA))
+		_commitar(ARQ_MAPA, MSG_MAPA)
+		for marco in ["z1_ok", "wip_dado", "stash_usado", "inspecao_ok", "emergencia", "z2_ok"]:
+			marcar(marco)
+		return
 	_commitar(ARQ_BASE, "Estrutura da ponte")
 	_commitar(ARQ_REFORCO, "Reforço da ponte")
 	_commitar(ARQ_RUIM, MSG_RUIM)
@@ -156,6 +180,13 @@ static func restaurar_camara() -> bool:
 
 ## Etapa atual da jornada (a IA, o painel e o mundo leem daqui).
 static func etapa() -> String:
+	if variante() == VARIANTE_RESET:
+		if flag("reflog_ok"):
+			return "concluido"
+		if flag("purga"):
+			return "recuperar" if flag("reflog_visto") else "reflog"
+	elif flag("z2_ok"):
+		return "concluido"
 	if flag("hard_ok"):
 		return "concluido"
 	if not flag("z1_ok"):
@@ -209,6 +240,10 @@ static func avancar() -> void:
 			and GameState.stash_pilha.is_empty() and na_caixa(ARQ_LANTERNA):
 		marcar("z2_ok")
 
+	if variante() != VARIANTE_RESET:
+		_ocupado = false
+		return
+
 	# 3) Câmara do Reset, parte 1: um commit apressado que deve voltar mantendo o trabalho
 	if flag("z2_ok") and not flag("z3a_setup"):
 		marcar("z3a_setup")
@@ -225,9 +260,31 @@ static func avancar() -> void:
 		guardar_id("alvo_camara", _commitar(ARQ_EXPERIMENTO, MSG_EXPERIMENTO))
 	if flag("z3b_setup") and not flag("hard_ok") and experimento_destruido() and versionado(ARQ_PLANTA):
 		marcar("hard_ok")
+
+	# 5) Depois da Purga (ver executar_purga): o reflog leva de volta ao estado de antes.
+	if flag("purga") and not flag("reflog_ok") and recuperado():
+		marcar("reflog_ok")
 		_criar_fantasma()
 
 	_ocupado = false
+
+
+## A Purga: um reset --hard que NÃO foi do jogador apaga o mapa da saída (e a planta). A cena a dispara
+## depois que o jogador fecha o terminal do seu próprio reset --hard. O reflog ainda lembra onde o HEAD
+## estava: um reset --hard para lá traz tudo de volta. Devolve false se não era hora (ou já aconteceu).
+static func executar_purga() -> bool:
+	if variante() != VARIANTE_RESET or not flag("hard_ok") or flag("purga"):
+		return false
+	marcar("purga")
+	guardar_id("antes_purga", GameState.obter_head())
+	GameState.resetar_para(id_guardado("estrutura"), "hard")
+	avancar()
+	return true
+
+
+## Depois da Purga: o mapa e a planta voltaram ao histórico, e o experimento continua fora.
+static func recuperado() -> bool:
+	return versionado(ARQ_MAPA) and versionado(ARQ_PLANTA) and not existe(ARQ_EXPERIMENTO)
 
 
 ## O gancho aberto da fase: um commit que o jogador não criou, que nenhuma branch alcança e cuja
@@ -259,6 +316,7 @@ static func conectar_mudancas(alvo: Callable) -> void:
 	GameState.stash_aplicado.connect(alvo.unbind(1))
 	GameState.arquivos_preparados.connect(alvo.unbind(1))
 	GameState.arquivo_coletado.connect(alvo.unbind(1))
+	GameState.reflog_consultado.connect(alvo)
 	var arvore := Engine.get_main_loop() as SceneTree
 	var fase := arvore.get_first_node_in_group("fase_6") if arvore else null
 	if fase:

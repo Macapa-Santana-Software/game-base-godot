@@ -97,6 +97,24 @@ text = "git init   git status
 git add   git commit"
 horizontal_alignment = 1
 
+[node name="UsoTitulo" type="Label" parent="Control/CenterContainer/Painel/Margem/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.357, 0.408, 0.498, 1)
+theme_override_font_sizes/font_size = 8
+text = "NO GIT DE VERDADE"
+horizontal_alignment = 1
+
+[node name="UsoLabel" type="Label" parent="Control/CenterContainer/Painel/Margem/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.317647, 0.811765, 0.4, 1)
+theme_override_font_sizes/font_size = 8
+text = "Quando usar isto num projeto."
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="ProximaFaseButton" type="Button" parent="Control/CenterContainer/Painel/Margem/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
