@@ -6,6 +6,12 @@
 > inventário estão no `GUIA_DESENVOLVEDOR.md`). A identidade visual de cada fase está em `DESIGN_FASES.md`, a história
 > completa em `HISTORIA.md` e o **plano de implementação das Fases 7 e 8** em `PLANO_FASES_7_8.md`.
 
+> **Trilha pedagógica (dez/2026).** A sequência foi revista em [`TRILHA_PEDAGOGICA.md`](TRILHA_PEDAGOGICA.md), que manda
+> sobre a ordem: **1 Triagem, 2 Mural, 3 Ponte, 4 Ecos, 5 Conflito, 6 Ponto de Retorno (revert, stash), 7 Câmara do Reset
+> (reset, reflog)**. As pastas agora têm nome (`fases/triagem`, `fases/mural`...). As seções 5.2 e 5.3 abaixo ainda descrevem
+> a Ponte e o Mural com os números antigos (Fase 2 e Fase 3, nessa ordem), e a 5.6 descreve a Fase 6 antiga, que virou as
+> Fases 6 e 7. O que mudou em cada uma está na trilha.
+
 ## Sumário
 
 1. [Visão geral](#1-visão-geral)
@@ -63,16 +69,17 @@ Tipos de fase (pedido do orientador):
 
 ## 3. Sequência e fluxo entre fases
 
-Ordem em `FaseManager.FASES` (índice 0 a 5):
+Ordem em `FaseManager.FASES` (índice 0 a 6):
 
 | # | Pasta | Nome | Tipo | Comandos que a fase introduz |
 |---|---|---|---|---|
-| 1 | `fases/triagem/` | (Fase 1) | T | `init`, `add`, `commit`, `status` |
-| 2 | `fases/ponte/` | A Ponte Quebrada | T | `log`, `branch`, `switch`, `merge` |
-| 3 | `fases/mural/` | O Mural Corrompido | T | `diff`, `restore`, `restore --staged` |
-| 4 | `fases/ecos/` | Ecos de Possibilidades | **E** | (reaplica 1 e 2 num problema maior) |
+| 1 | `fases/triagem/` | Sala de Triagem | T | `init`, `status`, `add`, `commit`, `log` |
+| 2 | `fases/mural/` | O Mural Corrompido | T | `diff`, `restore`, `restore --staged` |
+| 3 | `fases/ponte/` | A Ponte Quebrada | T | `branch`, `switch`, `merge` |
+| 4 | `fases/ecos/` | Ecos de Possibilidades | **E** | (reaplica 1 a 3; merge de três vias) |
 | 5 | `fases/conflito/` | Linhas Cruzadas | T | merge com conflito, `merge --abort` |
-| 6 | `fases/retorno/` | Ponto de Retorno | T | `revert`, `stash`, `reset` |
+| 6 | `fases/retorno/` | Ponto de Retorno | T | `revert`, `stash` |
+| 7 | `fases/reset/` | A Câmara do Reset | T | `reset`, `reflog` |
 
 **Saída e entrada.** Cada portal leva à fase seguinte pelo **mesmo caminho**: o botão "próxima fase" da tela de vitória
 chama `FaseManager.concluir_fase_e_avancar()`, que limpa o estado temporário (`GameState.reset_fase()`, o repositório é
@@ -410,7 +417,9 @@ Rode a cena no editor (F6) ou em modo headless; cada teste sai com código 1 se 
 | `test/retorno_historia_test.tscn` | Fase 6: escolha atravessa a montagem, fantasma no log, poeira, Eidolon e notas (24) |
 | `test/nota_diario_test.tscn` | Notas, Diário e marca por tentativa (34) |
 | `test/hud_abas_test.tscn` | HUD recolhível: transparência das abas e quadro da IA (12) |
-| `test/fluxo_fases_test.tscn` | Saída/entrada entre as 6 fases e o fim de jogo (48 verificações) |
+| `test/fluxo_fases_test.tscn` | Saída/entrada entre as 7 fases, o fim de jogo e o cartão da fase |
+| `test/reset_fluxo_test.tscn` | Fase 7 inteira pelo terminal: reset --soft/--hard, erros, Altar, a Purga e o reflog |
+| `test/trilha_auxilios_test.tscn` | Auxílios da trilha: previsão, você faz, dicas em níveis, git log da Fase 1, painel, glossário, metáfora, telemetria |
 | `test/game_state_sinais_test.tscn` | Sinais do `GameState` (manual: lê-se o Output) |
 | `test/retorno_captura.tscn` | Gera PNGs da Fase 6 (precisa de janela) |
 

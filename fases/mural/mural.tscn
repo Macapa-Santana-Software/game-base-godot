@@ -496,21 +496,21 @@ position = Vector2(64, 206)
 script = ExtResource("20_nota")
 id_nota = &"f3_placa_escribas"
 tipo = "placa"
-fase = 3
+fase = 2
 
 [node name="NotaAta" type="Area2D" parent="."]
 position = Vector2(360, 214)
 script = ExtResource("20_nota")
 id_nota = &"f3_ata_corrupcao"
 tipo = "ata"
-fase = 3
+fase = 2
 
 [node name="NotaDiario" type="Area2D" parent="."]
 position = Vector2(690, 150)
 script = ExtResource("20_nota")
 id_nota = &"f3_diario_mar"
 tipo = "diario"
-fase = 3
+fase = 2
 
 [node name="Coluna1" type="Sprite2D" parent="."]
 position = Vector2(30, 248)
