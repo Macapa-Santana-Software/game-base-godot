@@ -14,6 +14,7 @@ content_margin_bottom = 6.0
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
+layer = 50
 script = ExtResource("1_pause_script")
 
 [node name="Control" type="Control" parent="."]
@@ -89,6 +90,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "DIÁRIO"
 
+[node name="GlossarioButton" type="Button" parent="Control/CenterContainer/Painel/Margem/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "GLOSSÁRIO"
+
 [node name="ControlesButton" type="Button" parent="Control/CenterContainer/Painel/Margem/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -141,13 +147,68 @@ horizontal_alignment = 1
 
 [node name="ControlesLabel" type="RichTextLabel" parent="Control/CenterContainer/PainelControles/Margem/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 theme_override_font_sizes/normal_font_size = 8
 bbcode_enabled = true
-text = "[table=2][cell][color=#36d6e8]W A S D / Setas[/color][/cell][cell]  Mover[/cell][cell][color=#36d6e8]Espaço[/color][/cell][cell]  Atacar[/cell][cell][color=#36d6e8]Enter[/color][/cell][cell]  Interagir (portas, notas)[/cell][cell][color=#36d6e8]1 / 2 / 3[/color][/cell][cell]  Escolher item do inventário[/cell][cell][color=#36d6e8]T[/color][/cell][cell]  Terminal (perto do Obelisco)[/cell][cell][color=#36d6e8]M[/color][/cell][cell]  Manual dos comandos Git[/cell][cell][color=#36d6e8]I[/color][/cell][cell]  Quadro da IA (recolher/abrir)[/cell][cell][color=#36d6e8]Esc[/color][/cell][cell]  Pausar / voltar[/cell][/table]"
+text = "[table=2][cell][color=#36d6e8]W A S D / Setas[/color][/cell][cell]  Mover[/cell][cell][color=#36d6e8]Espaço[/color][/cell][cell]  Atacar[/cell][cell][color=#36d6e8]Enter[/color][/cell][cell]  Interagir (portas, notas)[/cell][cell][color=#36d6e8]1 / 2 / 3[/color][/cell][cell]  Escolher item do inventário[/cell][cell][color=#36d6e8]T[/color][/cell][cell]  Terminal (perto do Obelisco)[/cell][cell][color=#36d6e8]M[/color][/cell][cell]  Manual dos comandos Git[/cell][cell][color=#36d6e8]I[/color][/cell][cell]  Quadro da IA (recolher/abrir)[/cell][cell][color=#36d6e8]H[/color][/cell][cell]  Pedir uma dica à IA[/cell][cell][color=#36d6e8]R[/color][/cell][cell]  Painel do repositório[/cell][cell][color=#36d6e8]Esc[/color][/cell][cell]  Pausar / voltar[/cell][/table]"
 
 [node name="VoltarButton" type="Button" parent="Control/CenterContainer/PainelControles/Margem/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "VOLTAR"
+
+[node name="PainelGlossario" type="PanelContainer" parent="Control/CenterContainer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="Margem" type="MarginContainer" parent="Control/CenterContainer/PainelGlossario"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Control/CenterContainer/PainelGlossario/Margem"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Cabecalho" type="PanelContainer" parent="Control/CenterContainer/PainelGlossario/Margem/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Estilo_cabecalho")
+
+[node name="TituloLabel" type="Label" parent="Control/CenterContainer/PainelGlossario/Margem/VBox/Cabecalho"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.21, 0.84, 0.91, 1)
+theme_override_font_sizes/font_size = 16
+text = "GLOSSÁRIO"
+horizontal_alignment = 1
+
+[node name="Legenda" type="Label" parent="Control/CenterContainer/PainelGlossario/Margem/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.357, 0.408, 0.498, 1)
+theme_override_font_sizes/font_size = 8
+text = "termo do Git  (como ele aparece no jogo)"
+horizontal_alignment = 1
+
+[node name="Rolagem" type="ScrollContainer" parent="Control/CenterContainer/PainelGlossario/Margem/VBox"]
+custom_minimum_size = Vector2(280, 170)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="GlossarioLabel" type="RichTextLabel" parent="Control/CenterContainer/PainelGlossario/Margem/VBox/Rolagem"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 8
+bbcode_enabled = true
+text = "[color=#ffe08a]repositório[/color]  [color=#8aa0b8](o caderno)[/color]\nA pasta que o Git acompanha, com toda a sua história.\n\n[color=#ffe08a]working directory[/color]  [color=#8aa0b8](a sala, a Oficina)[/color]\nOs arquivos como estão agora, na pasta.\n\n[color=#ffe08a]staging area[/color]  [color=#8aa0b8](a caixa, o Palco)[/color]\nO que vai entrar no próximo commit (git add põe aqui).\n\n[color=#ffe08a]commit[/color]  [color=#8aa0b8](a foto, o save point)[/color]\nUm registro permanente do que estava na caixa, com uma mensagem.\n\n[color=#ffe08a]HEAD[/color]  [color=#8aa0b8](onde você está)[/color]\nAponta para a branch (e o commit) em que você trabalha.\n\n[color=#ffe08a]branch[/color]  [color=#8aa0b8](uma realidade, a cópia segura)[/color]\nUm ponteiro com nome para um commit. Criar não copia arquivos.\n\n[color=#ffe08a]merge[/color]  [color=#8aa0b8](juntar realidades)[/color]\nTraz os commits de outra branch para a atual.\n\n[color=#ffe08a]fast-forward[/color]  [color=#8aa0b8](a ponte só avança)[/color]\nMerge sem commit novo: só um lado tinha andado.\n\n[color=#ffe08a]commit de merge[/color]  [color=#8aa0b8](o nó de dois fios)[/color]\nCommit com dois pais: as duas linhas se juntam nele.\n\n[color=#ffe08a]conflito[/color]  [color=#8aa0b8](o selo pintado duas vezes)[/color]\nAs duas branches mudaram a mesma coisa; você decide.\n\n[color=#ffe08a]diff[/color]  [color=#8aa0b8](as runas que brilham)[/color]\nMostra o que mudou: linhas com - saíram, com + entraram.\n\n[color=#ffe08a]restore[/color]  [color=#8aa0b8](descartar o ruído)[/color]\nVolta um arquivo ao último registro (--staged: só tira da caixa).\n\n[color=#ffe08a]revert[/color]  [color=#8aa0b8](o jeito honesto)[/color]\nUm commit novo que desfaz outro, sem apagar a história.\n\n[color=#ffe08a]stash[/color]  [color=#8aa0b8](a prateleira)[/color]\nGuarda o trabalho pela metade e limpa a pasta; stash pop devolve.\n\n[color=#ffe08a]reset[/color]  [color=#8aa0b8](mover o ponteiro)[/color]\nVolta a branch: --soft mantém o trabalho na caixa, --hard o apaga.\n\n[color=#ffe08a]reflog[/color]  [color=#8aa0b8](o diário do HEAD)[/color]\nLista por onde o HEAD passou; acha o que um reset deixou para trás."
+fit_content = true
+scroll_active = false
+
+[node name="VoltarGlossarioButton" type="Button" parent="Control/CenterContainer/PainelGlossario/Margem/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "VOLTAR"

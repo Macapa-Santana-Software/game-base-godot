@@ -14,6 +14,7 @@ content_margin_bottom = 6.0
 
 [node name="VictoryScreen" type="CanvasLayer"]
 process_mode = 3
+layer = 50
 script = ExtResource("1_victory_script")
 
 [node name="Control" type="Control" parent="."]

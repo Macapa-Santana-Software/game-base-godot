@@ -327,7 +327,11 @@ func _tentar_previsao(estado: String) -> void:
 	feitas[estado] = true
 	GameState.progresso_tutoria["previsoes_feitas"] = feitas
 	_previsao_aberta = true
-	widget.perguntar(dados)
+	var no_termo := dados.duplicate(true)
+	no_termo["pergunta"] = _termos(str(dados["pergunta"]))
+	no_termo["opcoes"] = (dados["opcoes"] as Array).map(func(o: Variant) -> String: return _termos(str(o)))
+	no_termo["explicacao"] = _termos(str(dados.get("explicacao", "")))
+	widget.perguntar(no_termo)
 	var resposta: Array = await widget.respondida
 	_previsao_aberta = false
 	Telemetria.registrar("previsao", {"etapa": estado, "pergunta": dados["pergunta"],
@@ -347,6 +351,34 @@ func _process(delta: float) -> void:
 		_falar(["Travou? Sem problema: %s (ou o botão no quadro) dá uma dica, um nível de cada vez." % _cmd("git help")])
 	else:
 		_dizer("Travou? Aperte H para uma dica, um nível de cada vez.")
+
+# ---------------------------------------------------------------------------
+# A metáfora que se retira (docs/TRILHA_PEDAGOGICA.md §7)
+#   Fases 1 a 5: a metáfora vem junto do termo real ("caixa (staging area)"), como as falas já fazem.
+#   A partir da Fase 6: só o termo real. O filtro vale para tudo que a IA diz (terminal, balão, quadro).
+# ---------------------------------------------------------------------------
+
+## Fase a partir da qual a IA usa só os termos reais do Git.
+const FASE_SO_TERMO_REAL := 6
+
+static var _re_caixa_com_termo: RegEx
+static var _re_caixa: RegEx
+
+func _termos(texto: String) -> String:
+	var cena := get_tree().current_scene if is_inside_tree() else null
+	var numero := FaseManager.FASES.find(cena.scene_file_path) + 1 if cena else 0
+	if numero < FASE_SO_TERMO_REAL:
+		return texto
+	return so_termo_real(texto)
+
+## Troca a metáfora da caixa pelo termo real ("caixa (staging area)" e "caixa" viram "staging area").
+static func so_termo_real(texto: String) -> String:
+	if _re_caixa_com_termo == null:
+		# "caixa (staging area)", com ou sem a cor de conceito em volta do termo
+		_re_caixa_com_termo = RegEx.create_from_string("[Cc]aixa \\((\\[color=[^\\]]+\\])?staging area(\\[/color\\])?\\)")
+		_re_caixa = RegEx.create_from_string("\\b[Cc]aixa\\b")
+	texto = _re_caixa_com_termo.sub(texto, "$1staging area$2", true)
+	return _re_caixa.sub(texto, "staging area", true)
 
 # ---------------------------------------------------------------------------
 # Formatação
@@ -389,7 +421,7 @@ func _escrever_no_terminal(linhas: Array, prefixo: String = PREFIXO_TERMINAL) ->
 		novas = linhas.filter(func(l: Variant) -> bool: return not _ultimo_lote.has(l))
 		acumulado = _ultimo_lote + novas
 	for linha in novas:
-		ui.escrever_no_terminal(prefixo + str(linha))
+		ui.escrever_no_terminal(prefixo + _termos(str(linha)))
 	_ultimo_lote = acumulado
 	_tamanho_apos_lote = ui.historico.get_total_character_count()
 
@@ -704,7 +736,7 @@ func _dizer_como(quem: String, cor: String, texto: String) -> void:
 	# Com o terminal aberto, a fala vai para o histórico do terminal (não para o balão)
 	if _terminal_aberto or texto.is_empty():
 		return
-	_texto_balao.text = "[color=%s]%s:[/color] %s" % [cor, quem, texto]
+	_texto_balao.text = "[color=%s]%s:[/color] %s" % [cor, quem, _termos(texto)]
 	_balao.modulate.a = 1.0
 	_balao.show()
 	if _balao_tween:
@@ -763,7 +795,7 @@ func _atualizar_quadro() -> void:
 	# "Você faz": o quadro mostra só o objetivo, até o aluno pedir a dica de nível 3.
 	var sem_passo := voce_faz and _nivel_dica(estado) < 3
 	_etapa.visible = sem_passo
-	_texto_passo.text = _objetivo(estado) if sem_passo else _texto_do_quadro(estado)
+	_texto_passo.text = _termos(_objetivo(estado) if sem_passo else _texto_do_quadro(estado))
 	_botao_dica.visible = estado != "concluido"
 	_registrar_etapa(estado, voce_faz)
 
