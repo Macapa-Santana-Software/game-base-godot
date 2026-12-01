@@ -145,7 +145,7 @@ Ordem recomendada. Cada etapa termina com os testes dela passando **e** os teste
 - **`rebase` (se D3):** definir o escopo mínimo e documentar — `git rebase <base>` que **reescreve** a linha ativa numa linha
   reta, gerando **hashes novos** e deixando os antigos no *reflog* (para o Final B e para o "Elian não se reconhece").
   Não precisa de modo interativo nem de resolução de conflito.
-- **Testes:** `test/comandos_fase_7_test` (cada comando com sucesso e com os erros típicos, igual a `fase_6_fluxo_test`).
+- **Testes:** `test/comandos_fase_7_test` (cada comando com sucesso e com os erros típicos, igual a `retorno_fluxo_test`).
 
 ### E2 — Legado e Chave de Arquivista
 

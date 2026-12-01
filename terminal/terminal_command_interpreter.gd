@@ -55,6 +55,12 @@ func configurar_comandos(comandos_permitidos: Array[String]) -> void:
 
 func execute_command(raw_input: String) -> String:
 	var parsed := _parse(raw_input)
+	Telemetria.comando_iniciado(raw_input.strip_edges(), str(parsed.get("command", "")))
+	var resposta := _executar(parsed, raw_input)
+	Telemetria.comando_terminado()
+	return resposta
+
+func _executar(parsed: Dictionary, raw_input: String) -> String:
 	if not parsed.get("ok", false):
 		return GameState.registrar_falha("", GameState.FALHA_NAO_E_GIT,
 			"[color=#FF6B6B]Erro: Comando inválido. Os comandos devem começar com 'git'.[/color]")

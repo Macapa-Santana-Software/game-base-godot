@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://GeneralNodes/ExitArea/exit_area.tscn" id="1_base"]
 [ext_resource type="Script" path="res://GeneralNodes/ExitArea/portal_saida.gd" id="2_scr"]
 [ext_resource type="Texture2D" path="res://GeneralNodes/ExitArea/portal_saida.png" id="3_tex"]
-[ext_resource type="Texture2D" path="res://fases/fase_1/fundo/luz_128.png" id="4_luz"]
+[ext_resource type="Texture2D" path="res://fases/triagem/fundo/luz_128.png" id="4_luz"]
 
 [sub_resource type="Animation" id="Anim_apagado"]
 resource_name = "apagado"

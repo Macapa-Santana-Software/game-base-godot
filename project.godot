@@ -27,6 +27,7 @@ GameState="*uid://cx1cabpv1mkvn"
 FaseManager="*res://00_Globals/global_fase_manager.gd"
 OutputCapture="*uid://7juyt005yc6v"
 Diario="*res://GeneralNodes/Nota/diario.gd"
+Telemetria="*res://00_Globals/telemetria.gd"
 
 [claudot]
 

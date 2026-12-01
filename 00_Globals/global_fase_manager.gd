@@ -4,14 +4,14 @@ extends Node
 ## O estado do Git de cada fase continua sob responsabilidade do GameState.
 
 ## Lista ordenada de fases. O indice 0 representa a Fase 1.
-## Fase 1 = res://fases/fase_1/fase_1.tscn (antigo playground.tscn).
+## Fase 1 = res://fases/triagem/triagem.tscn (antigo playground.tscn).
 const FASES: Array[String] = [
-	"res://fases/fase_1/fase_1.tscn",  # indice 0 -> Fase 1
-	"res://fases/fase_2/fase_2.tscn",  # indice 1 -> Fase 2 (tutorial: a ponte quebrada)
-	"res://fases/fase_3/fase_3.tscn",  # indice 2 -> Fase 3 (tutorial: o mural corrompido; diff e restore)
-	"res://fases/fase_4/fase_4.tscn",  # indice 3 -> Fase 4 (elevada: Ecos de Possibilidades, antiga Fase 2)
-	"res://fases/fase_5/fase_5.tscn",  # indice 4 -> Fase 5 (tutorial: Linhas Cruzadas, merge com conflito)
-	"res://fases/fase_6/fase_6.tscn",  # indice 5 -> Fase 6 (tutorial: Ponto de Retorno; revert, stash, reset)
+	"res://fases/triagem/triagem.tscn",  # indice 0 -> Fase 1
+	"res://fases/ponte/ponte.tscn",  # indice 1 -> Fase 2 (tutorial: a ponte quebrada)
+	"res://fases/mural/mural.tscn",  # indice 2 -> Fase 3 (tutorial: o mural corrompido; diff e restore)
+	"res://fases/ecos/ecos.tscn",  # indice 3 -> Fase 4 (elevada: Ecos de Possibilidades, antiga Fase 2)
+	"res://fases/conflito/conflito.tscn",  # indice 4 -> Fase 5 (tutorial: Linhas Cruzadas, merge com conflito)
+	"res://fases/retorno/retorno.tscn",  # indice 5 -> Fase 6 (tutorial: Ponto de Retorno; revert, stash, reset)
 ]
 
 ## Indice da fase atual dentro de FASES (0 = Fase 1).

@@ -43,8 +43,8 @@ Um cânion profundo de rocha avermelhada. Sem roxo (a Fase 1 já é ciano/violet
 **Som (depois):** vento grave de cânion, estalos de cristal, um zumbido ao ligar a ponte.
 
 ## Status: IMPLEMENTADO (arte em PNG, desenhada pixel a pixel na paleta acima)
-A arte fica em `fases/fase_2/arte/` e é **gerada** por `tools/gerar_arte_fase_2.gd` (para ajustar uma cor ou um desenho, edite o
-gerador e rode: `godot --headless --path . --script res://tools/gerar_arte_fase_2.gd`). O gerador também recolore o Obelisco, a plataforma
+A arte fica em `fases/ponte/arte/` e é **gerada** por `tools/gerar_arte_ponte.gd` (para ajustar uma cor ou um desenho, edite o
+gerador e rode: `godot --headless --path . --script res://tools/gerar_arte_ponte.gd`). O gerador também recolore o Obelisco, a plataforma
 e o portal existentes para o tom de brasa.
 
 | Arte | Arquivos |
@@ -85,7 +85,7 @@ magenta que pisca e se dissolve ao abrir). As zonas do Palco são faixas do chã
 de pedra** com moldura de ouro e um **glifo gravado** (sol, lua, estrela, terra, mar, fogo, vento, aurora, eclipse); o altar da reescrita tem uma
 bacia dourada. Obelisco, plataforma e portal foram recoloridos para ouro.
 
-**Arte:** `fases/fase_3/arte/`, gerada por `tools/gerar_arte_fase_3.gd` (`godot --headless --path . --script res://tools/gerar_arte_fase_3.gd`).
+**Arte:** `fases/mural/arte/`, gerada por `tools/gerar_arte_mural.gd` (`godot --headless --path . --script res://tools/gerar_arte_mural.gd`).
 
 ## Fase 5 — Linhas Cruzadas: **Grafite neutro**
 Sala de metal escuro sem tom de cor, para as cores de **significado** brilharem: **dourado** (a sua linha), **azul** (a outra equipe), **magenta** (o glitch dos
@@ -103,7 +103,7 @@ Cada pedestal tem uma gema da cor da escolha (dourada, azul ou as duas). Obelisc
 
 **A parede:** barreira de glitch magenta. Nas escolhas "minha" e "deles" ela **treme e cai**; em "ambas" ela **racha de dentro para fora** com luz verde-água
 e então cai. Como a cena pausa durante o terminal e o diálogo do abalo, a animação toca depois que eles terminam.
-**Arte:** `fases/fase_5/arte/`, gerada por `tools/gerar_arte_fase_5.gd`.
+**Arte:** `fases/conflito/arte/`, gerada por `tools/gerar_arte_conflito.gd`.
 
 ## Fase 6 — Ponto de Retorno: **Concreto brutalista com sinalização**
 Estação de controle do Conselho: concreto cinza-quente com faixas de alerta amarelo-preto. Cores de **significado** reservadas: **ciano** (o commit do revert e o Eidolon),
@@ -119,7 +119,7 @@ Estação de controle do Conselho: concreto cinza-quente com faixas de alerta am
 passarela de aço (toco, tábuas ruins em glitch e passarela inteira), portões de aço (amarelo-preto na inspeção, luz vermelha na câmara), prateleira do stash com caixotes,
 cartuchos de aço para os arquivos (planta e experimento), alavanca (2 quadros), altar de retorno, pilares, barreiras, caixotes, giroflex e números "1, 2, 3" pintados no chão.
 O **experimento** deixou de ser magenta (o magenta é do fantasma): agora é vermelho. Quando um arquivo é destruído por `reset --hard`, **vira poeira** (partículas).
-**Arte:** `fases/fase_6/arte/`, gerada por `tools/gerar_arte_fase_6.gd`.
+**Arte:** `fases/retorno/arte/`, gerada por `tools/gerar_arte_retorno.gd`.
 
 ## HUD recolhível (todas as fases)
 O estilo da HUD da Fase 4 vale para todas: painéis **recolhíveis** com uma aba na borda. Hoje: **Manual** (tecla M, esquerda) e **Quadro da IA**

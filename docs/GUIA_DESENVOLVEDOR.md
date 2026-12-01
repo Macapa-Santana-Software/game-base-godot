@@ -30,7 +30,7 @@ O jogo mistura exploração 2D com duas UIs em `CanvasLayer`:
 | **Inventário** | `inventario/` | Hotbar fixa com 3 slots; seleção por teclas 1–3; itens do mapa vão para o primeiro slot vazio. |
 | **Terminal** | `terminal/` | Janela modal ao interagir com um computador no mapa; comandos `git` simulados; pausa o jogo enquanto aberto. |
 
-**Referência de fase:** `fases/fase_1/fase_1.tscn` instancia os dois sistemas assim:
+**Referência de fase:** `fases/triagem/triagem.tscn` instancia os dois sistemas assim:
 
 - `InventarioUI` → `res://inventario/Inventario.tscn`
 - `ObjetoTerminal` → `res://terminal/World/objeto_terminal.tscn`
@@ -48,7 +48,7 @@ O inventário e o `GameState` **não estão ligados por código hoje**: coletar 
 
 ### Checklist
 
-1. Abra a cena da fase (ex.: duplicar `fases/fase_1/fase_1.tscn`).
+1. Abra a cena da fase (ex.: duplicar `fases/triagem/triagem.tscn`).
 2. **Instanciar inventário:** *Cena → Instanciar Cena Filha* → `inventario/Inventario.tscn`. O nó raiz deve se chamar **`InventarioUI`** (nome da cena) para a coleta funcionar.
 3. **Instanciar terminal no mundo:** `terminal/World/objeto_terminal.tscn` — posicione onde o jogador deve interagir.
 4. **Instanciar UI do terminal:** `terminal/UI/terminal_ui.tscn` — deixe como último filho da árvore (fica por cima). Pode marcar `visible = false` na cena da fase; o script também começa escondido.
@@ -500,7 +500,7 @@ Ao clonar o projeto, confira em **Projeto → Configurações do Projeto → Map
 ## Histórico deste documento
 
 - Criado para onboarding de desenvolvedores nos sistemas **Inventário** e **Terminal**.
-- Baseado no estado do repositório em maio/2026 (`fases/fase_1/fase_1.tscn` como exemplo de integração).
+- Baseado no estado do repositório em maio/2026 (`fases/triagem/triagem.tscn` como exemplo de integração).
 
 Para dúvidas sobre apenas a hotbar, consulte também `info-inventario.txt` na raiz (referência antiga; em caso de conflito, priorize este guia e os arquivos `.gd`).
 
@@ -553,7 +553,7 @@ Nada aqui faz parte do jogo exportado; são scripts para gerar arte e documenta�
 
 | Ferramenta | Para que serve | Comando |
 |---|---|---|
-| `gerar_arte_fase_2.gd`, `_3`, `_5`, `_6` | Desenham pixel a pixel os PNGs de cada fase (`fases/fase_N/arte/`) na paleta de `DESIGN_FASES.md`, e recoloram o Obelisco, a plataforma e o portal | `godot --headless --path . --script res://tools/gerar_arte_fase_N.gd` |
+| `gerar_arte_ponte.gd`, `_3`, `_5`, `_6` | Desenham pixel a pixel os PNGs de cada fase (`fases/fase_N/arte/`) na paleta de `DESIGN_FASES.md`, e recoloram o Obelisco, a plataforma e o portal | `godot --headless --path . --script res://tools/gerar_arte_fase_N.gd` |
 | `gerar_arte_notas.gd` | Ícones das notas (`GeneralNodes/Nota/arte/`) | `godot --headless --path . --script res://tools/gerar_arte_notas.gd` |
 | `capturar_prints.tscn` | Joga as fases por código e grava os prints do README em `docs/img/` (precisa de janela) | `godot --path . --resolution 1280x720 res://tools/capturar_prints.tscn` |
 
@@ -570,4 +570,4 @@ godot --headless --path . res://test/fluxo_fases_test.tscn
 godot --headless --path . res://test/nota_diario_test.tscn
 godot --headless --path . res://test/hud_abas_test.tscn
 ```
-(troque pelo teste desejado: `fase_1_polimento_test`, `fase_3_mecanica_test`, `fase_4_*`, `fase_5_*`, `fase_6_*`).
+(troque pelo teste desejado: `triagem_polimento_test`, `mural_mecanica_test`, `fase_4_*`, `fase_5_*`, `fase_6_*`).

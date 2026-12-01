@@ -4,12 +4,12 @@ extends Node
 ## Também grava %TEMP%\fase4_areas_captura.txt com o resultado de cada carga.
 
 const ALVOS := [
-	{"id": "1", "cena": "res://fases/fase_4/areas/area_1_arquivo.tscn", "caixa": Rect2(-128, -96, 960, 680)},
-	{"id": "2", "cena": "res://fases/fase_4/areas/area_2_ramificacao.tscn", "caixa": Rect2(-48, -48, 672, 736)},
-	{"id": "3m", "cena": "res://fases/fase_4/areas/area_3_main.tscn", "caixa": Rect2(0, -200, 900, 900)},
-	{"id": "3v", "cena": "res://fases/fase_4/areas/area_3_vida.tscn", "caixa": Rect2(0, -200, 900, 900)},
-	{"id": "4", "cena": "res://fases/fase_4/areas/area_4_convergencia.tscn", "caixa": Rect2(-48, -220, 560, 860)},
-	{"id": "5", "cena": "res://fases/fase_4/areas/area_5_registro.tscn", "caixa": Rect2(-180, -48, 880, 640)},
+	{"id": "1", "cena": "res://fases/ecos/areas/area_1_arquivo.tscn", "caixa": Rect2(-128, -96, 960, 680)},
+	{"id": "2", "cena": "res://fases/ecos/areas/area_2_ramificacao.tscn", "caixa": Rect2(-48, -48, 672, 736)},
+	{"id": "3m", "cena": "res://fases/ecos/areas/area_3_main.tscn", "caixa": Rect2(0, -200, 900, 900)},
+	{"id": "3v", "cena": "res://fases/ecos/areas/area_3_vida.tscn", "caixa": Rect2(0, -200, 900, 900)},
+	{"id": "4", "cena": "res://fases/ecos/areas/area_4_convergencia.tscn", "caixa": Rect2(-48, -220, 560, 860)},
+	{"id": "5", "cena": "res://fases/ecos/areas/area_5_registro.tscn", "caixa": Rect2(-180, -48, 880, 640)},
 ]
 
 var _log: PackedStringArray = []
