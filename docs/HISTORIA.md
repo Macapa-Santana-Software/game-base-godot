@@ -1,5 +1,13 @@
 # BranchSkipper — A História Completa
 
+> **Ordem das fases (trilha pedagógica, dez/2026).** A sequência jogável mudou: **1 Triagem, 2 Mural, 3 Ponte, 4 Ecos,
+> 5 Conflito, 6 Ponto de Retorno, 7 Câmara do Reset**. O Mural agora vem antes da Ponte, e a antiga Fase 6 virou duas: a
+> Fase 6 termina no Corredor (revert e stash) e a Fase 7 traz a Câmara e a **Purga** (um `reset --hard` que apaga o mapa
+> da saída; o `reflog` o recupera), com o commit fantasma e o "Esse hash... eu o conheço" no fim. Os capítulos abaixo
+> ainda seguem a ordem antiga e precisam de revisão de continuidade (ex.: a assinatura W-3 do Mural agora aparece antes
+> do "E." da Ponte).
+
+
 > Este documento conta a história inteira do jogo, do prólogo ao último instante: o que aconteceu **antes** do jogo, o que
 > acontece em **cada fase** e como tudo termina. Ele não é uma sinopse: cada fase tem o seu enredo contado por completo,
 > com as cenas, as revelações e as falas importantes.

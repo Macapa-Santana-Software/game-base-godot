@@ -16,6 +16,7 @@
 8. [Objetivos de aprendizagem por fase](#8-objetivos-de-aprendizagem-por-fase)
 9. [Avaliação e telemetria](#9-avaliação-e-telemetria)
 10. [O que ficou de fora, e por quê](#10-o-que-ficou-de-fora-e-por-quê)
+11. [Onde está no código](#11-onde-está-no-código)
 
 ---
 
@@ -94,34 +95,51 @@ Oito fases em três atos. **T** = tutorial, **E** = elevada.
 
 ## 5. Anatomia de uma fase tutorial
 
-Toda tutorial segue as mesmas quatro etapas:
+Toda tutorial segue as mesmas etapas:
 
-1. **Abertura (sem combate).** A IA situa o problema no mundo. Nenhum inimigo perto do Obelisco na primeira visita.
-2. **Mostro.** A IA apresenta o comando novo e **pergunta o que o aluno acha que vai acontecer** (previsão) antes de ele
-   rodar. O mundo reage, e a IA explica o resultado comparando com a previsão.
-3. **Fazemos juntos.** O aluno repete com orientação. O quadro da IA mostra o próximo passo; o apoio vai diminuindo.
-4. **Você faz (desafio).** Uma situação parecida, **sem passo a passo**, com todos os comandos da fase liberados. A IA só
-   diz o objetivo. Dicas em níveis ficam disponíveis sob demanda (`git help` ou tecla `H`).
+1. **Abertura.** A IA situa o problema no mundo.
+2. **Mostro.** A IA apresenta o comando novo. Antes do primeiro uso de um comando-chave, ela **pergunta o que o
+   aluno acha que vai acontecer** (previsão, com retorno imediato). O mundo reage e a IA explica o resultado.
+3. **Fazemos juntos.** O aluno repete com orientação: o quadro mostra o próximo passo com o comando.
+4. **Você faz.** Os estados que repetem o que o aluno **já conhece** viram "você faz": o quadro mostra só o
+   **objetivo** (etiqueta "VOCÊ FAZ: sem passo a passo"), e todos os comandos já conhecidos ficam liberados
+   (os das fases anteriores da trilha e os já apresentados nesta). O que a IA ainda vai apresentar continua
+   guardado. O comando volta a aparecer se o aluno pedir a dica de nível 3.
+
+Estados "você faz" de cada tutorial:
+
+| Fase | Você faz |
+|---|---|
+| 1 Triagem | registrar os arquivos que faltam, depois do primeiro commit |
+| 2 Mural | olhar o estado no início (`status`); descartar a runa corrompida; preparar a aurora |
+| 3 Ponte | ler o histórico (`log`); coletar, registrar a peça na branch; voltar para a main |
+| 5 Conflito | olhar o estado (`status`); marcar como resolvido (`add`) e fechar o merge (`commit`) |
+| 6 Retorno | ler o histórico (`log`); recuperar o trabalho guardado (`stash pop`) |
+| 7 Reset | recolocar e registrar a planta (`add`, `commit`); recuperar o mapa com o que o reflog mostrou |
 
 Ao final, o **cartão da fase** resume: o que você fez, os comandos, e quando usar isso num projeto de verdade.
 
 ## 6. Anatomia de uma fase elevada
 
-- **Nenhum comando novo.** Todos os comandos já aprendidos ficam liberados desde o início.
+- **Nenhum comando novo.** Os comandos já aprendidos ficam liberados desde o início.
 - **O objetivo é dado como meta**, nunca como passos ("as duas realidades precisam coexistir").
-- **Ajuda só sob demanda**, nos três níveis.
-- **Vários caminhos certos**: o jogo verifica o *estado* do repositório, não a sequência de comandos.
+- **Ajuda só sob demanda**, em níveis (na Fase 4, as dicas do Eidolon: orientação, conceito, prática).
+- **O jogo verifica o *estado* do repositório**, não a sequência de comandos.
+- **Travas só contra becos sem saída.** Na Fase 4 o `merge` espera as duas linhas divergirem: antes disso ele faria
+  um fast-forward e a fase ficaria sem como divergir de novo.
+- **Uma voz ensina.** Na Fase 4 a IA está ausente e o Eidolon é a única voz que orienta; nas tutoriais a IA ensina e
+  o Eidolon só comenta.
 
 ## 7. Auxílios pedagógicos
 
 | Auxílio | O que é | Onde |
 |---|---|---|
-| **Painel do repositório** | Três colunas (pasta, caixa, histórico) e a linha de commits com as branches e o HEAD, atualizados a cada comando. Recolhível (tecla `R`). | Todas as fases |
-| **Dicas em três níveis** | 1 = objetivo, 2 = conceito, 3 = comando exato. Sobem com erros seguidos, com tempo parado ou a pedido (`git help`, tecla `H`). | Todas as tutoras |
-| **Previsão** | Pergunta de múltipla escolha antes do primeiro uso de um comando-chave, com retorno imediato. | Fases tutoriais |
-| **Metáfora que se retira** | "caixa (staging area)" → "staging area (caixa)" → "staging area". | Falas da IA |
-| **Cartão da fase** | O que você fez / comandos / quando usar no Git real. | Tela de vitória |
-| **Glossário** | Termo real, metáfora do jogo e uma frase de definição. | Manual (`M`) |
+| **Painel do repositório** | Pasta, caixa (staging) e histórico, com a branch e o HEAD, atualizados a cada comando. Recolhível (aba `REPO`, tecla `R`). No Mural e no Conflito mostra o modelo da fase. | Todas as fases |
+| **Dicas em três níveis** | 1 = objetivo (sempre à vista no quadro), 2 = conceito, 3 = o comando exato. Pedidas com `H`, pelo botão do quadro ou com `git help`; sobem sozinhas a partir do 2º erro seguido. Depois de 60 s parado, a IA lembra que dá para pedir dica. | Todas as tutoriais |
+| **Previsão** | "Antes de rodar: o que vai acontecer?" Múltipla escolha (teclas 1 a 3), com retorno e explicação. | Fases 1, 2, 3, 5, 6 e 7 |
+| **Metáfora que se retira** | Fases 1 a 5: a metáfora vem junto do termo ("caixa (staging area)"). A partir da Fase 6, a IA diz só "staging area". | Tudo o que a IA diz |
+| **Cartão da fase** | O que você fez / comandos / "No Git de verdade". | Tela de vitória |
+| **Glossário** | Termo do Git, metáfora do jogo e uma frase de definição. | Menu de pausa (Esc) |
 | **Erros explicados** | Cada falha típica tem explicação própria. | Terminal (já existia) |
 
 ## 8. Objetivos de aprendizagem por fase
@@ -153,7 +171,10 @@ tem o tempo desde o início da sessão e a fase. Eventos registrados:
 | `etapa` | etapa pedagógica alcançada (`mostro`, `juntos`, `voce_faz`, `concluida`) |
 | `morte` / `reinicio` | fase |
 
-Onde achar os arquivos: no Linux, `~/.local/share/godot/app_userdata/BranchSkipper/telemetria/`.
+Também: `sugestao_dica` (a IA lembrou que dá para pedir dica) e `glossario` (o aluno abriu o glossário).
+
+Onde achar os arquivos: no Linux, `~/.local/share/godot/app_userdata/BranchSkipper/telemetria/`. Cenas de teste não
+gravam nada; para desligar a gravação, `Telemetria.ativa = false`.
 
 **Sugestão de estudo:** pré-teste conceitual curto, jogo completo, pós-teste com as mesmas questões e uma tarefa no
 Git real (transferência). A telemetria mostra onde cada aluno travou e quantas dicas usou.
@@ -164,3 +185,20 @@ Git real (transferência). A telemetria mostra onde cada aluno travou e quantas 
   `cherry-pick` para uso futuro.
 - **Remoto (`clone`, `push`, `pull`):** exige um modelo novo. O cartão final aponta isso como "o próximo passo".
 - **`commit --amend`, `tag`:** bons candidatos a conteúdo extra, fora da trilha principal.
+
+## 11. Onde está no código
+
+| O quê | Onde |
+|---|---|
+| Ordem das fases e comandos que cada uma apresenta | `00_Globals/global_fase_manager.gd` (`FASES`, `COMANDOS_APRESENTADOS`) |
+| Você faz, dicas, previsão, tempo parado, metáfora | `Dialogo/Fase1/tutora_fase_1.gd` (base de todas as tutoras) |
+| Dados por fase (estados você faz, objetivos, conceitos, previsões) | `_estados_voce_faz()`, `_objetivo()`, `_conceito_da_etapa()`, `_previsoes()` em cada `tutora_*.gd` |
+| Quadro da IA (cena) | `Dialogo/Tutora/tutora.tscn` |
+| Painel do repositório (cena) | `GeneralNodes/PainelRepositorio/` |
+| Pergunta de previsão (cena) | `GeneralNodes/Previsao/` |
+| Glossário | `GeneralNodes/PauseMenu/pause_menu.tscn` (`PainelGlossario`) |
+| Cartão da fase | `GeneralNodes/VictoryScreen/victory_screen.gd` (`CARTOES`, pela cena) |
+| Telemetria | `00_Globals/telemetria.gd` (autoload) |
+| Fases 6 e 7 (mesmo cenário) | `fases/retorno/` com o export `variante` (`retorno` ou `reset`); cena da 7 em `fases/reset/` |
+| Testes | `test/trilha_auxilios_test.tscn`, `test/reset_fluxo_test.tscn`, `test/fluxo_fases_test.tscn` |
+| Conferência visual | `tools/capturar_trilha.tscn` (grava prints dos auxílios) |

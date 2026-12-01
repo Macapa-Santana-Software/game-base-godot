@@ -53,7 +53,7 @@ Registre tudo. Um registro não prende o que foi: ele guarda para depois.
 	},
 	# ---- Fase 2 ----
 	&"f2_registro_segmento": {
-		"fase": 2,
+		"fase": 3,
 		"tipo": "registro",
 		"titulo": "Registro do segmento 12",
 		"autor": "Sistema do fragmento",
@@ -65,7 +65,7 @@ As pontas foram seladas com precisão.
 [i]Isto não caiu. Alguém retirou.[/i]",
 	},
 	&"f2_placa_conselho": {
-		"fase": 2,
+		"fase": 3,
 		"tipo": "ata",
 		"titulo": "Placa do Conselho",
 		"autor": "Conselho dos Codex",
@@ -77,21 +77,21 @@ As pontas foram seladas com precisão.
 	},
 	# ---- Fase 3 ----
 	&"f3_placa_escribas": {
-		"fase": 3,
+		"fase": 2,
 		"tipo": "placa",
 		"titulo": "Mural dos Escribas",
 		"autor": "",
 		"texto": "[b]MURAL DOS ESCRIBAS[/b]\n\nCada runa leva o Selo da lei.\nRuna sem Selo não é lei: é ruído.\n\n[i]Não confunda o que mudou com o que quebrou.[/i]",
 	},
 	&"f3_ata_corrupcao": {
-		"fase": 3,
+		"fase": 2,
 		"tipo": "ata",
 		"titulo": "Ata da Corrupção",
 		"autor": "Conselho dos Codex",
 		"texto": "A Corrupção é o resíduo do trabalho não registrado.\n\nRecomenda-se descartar todo estado não registrado, [b]inclusive o que parecer bom[/b].\n\n[b]Parecer: desnecessário.[/b]",
 	},
 	&"f3_diario_mar": {
-		"fase": 3,
+		"fase": 2,
 		"tipo": "diario",
 		"titulo": "Folha solta",
 		"autor": "",
@@ -135,7 +135,7 @@ As pontas foram seladas com precisão.
 		"texto": "Quem desfaz com [b]revert[/b] admite o erro e o deixa à vista.\nQuem desfaz com [b]reset[/b] finge que ele nunca existiu.\n\nNão confunda corrigir com esquecer.\n\n[i]— E.[/i]",
 	},
 	&"f6_ata_purga": {
-		"fase": 6,
+		"fase": 7,
 		"tipo": "ata",
 		"titulo": "Ata da Purga",
 		"autor": "Conselho dos Codex",

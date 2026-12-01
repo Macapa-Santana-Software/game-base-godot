@@ -1,5 +1,12 @@
 # Plano de implementação — Fases 7 e 8
 
+> **Atualização (trilha pedagógica, dez/2026).** A Fase 7 implementada é **A Câmara do Reset** (`reset --soft/--hard` e
+> `reflog`), com a Câmara que saiu da antiga Fase 6 e a **Purga**: um `reset --hard` que não é do jogador, desfeito com
+> `git reflog` e `git reset --hard HEAD@{1}`. O commit fantasma (autor `RS4=`) e a frase do Eidolon passaram para o fim
+> dela. `cherry-pick` e `rebase` saíram da trilha (ver `TRILHA_PEDAGOGICA.md` §10). A Fase 8 (O Apagador) continua
+> planejada, agora como **elevada final sem comando novo**. O restante deste documento é o plano anterior.
+
+
 > **Estado: planejado, NÃO implementado.** Este documento transforma a história (`HISTORIA.md`, seções 8 a 10) em um
 > **plano de trabalho** para ser feito em outro momento: decisões, etapas na ordem certa, o que mexer em cada arquivo,
 > como testar e quando cada etapa está pronta. A história não é repetida aqui; o que importa para implementar está

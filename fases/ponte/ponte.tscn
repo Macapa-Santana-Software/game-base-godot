@@ -511,14 +511,14 @@ position = Vector2(92, 190)
 script = ExtResource("20_nota")
 id_nota = &"f2_registro_segmento"
 tipo = "registro"
-fase = 2
+fase = 3
 
 [node name="NotaPlaca" type="Area2D" parent="." unique_id=242229778]
 position = Vector2(900, 190)
 script = ExtResource("20_nota")
 id_nota = &"f2_placa_conselho"
 tipo = "ata"
-fase = 2
+fase = 3
 
 [node name="Tutora" parent="." instance=ExtResource("t1_tutora")]
 script = ExtResource("t2_script")

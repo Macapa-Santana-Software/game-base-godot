@@ -8,7 +8,7 @@ uma ponte que se monta, um mural que se limpa, duas realidades que se juntam.
 ![Godot](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/GDScript-tipado-355570)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-2EA44F)
-![Status](https://img.shields.io/badge/fases-6%20de%208-E8B84A)
+![Status](https://img.shields.io/badge/fases-7%20de%208-E8B84A)
 ![Projeto](https://img.shields.io/badge/projeto-TCC-8964D8)
 
 <img src="docs/img/01-fase1-galeria.png" alt="Fase 1: a galeria, com a HUD completa" width="860">
@@ -35,14 +35,23 @@ Tudo usa **comandos reais** num terminal dentro do jogo, com respostas no estilo
 
 ## O que cada fase ensina
 
-| # | Fase | Comandos | Em uma frase |
-|---|---|---|---|
-| 1 | **Sala de Triagem** | `init` · `status` · `add` · `commit` | Registrar o primeiro estado do mundo. |
-| 2 | **A Ponte Quebrada** | `log` · `branch` · `switch` · `merge` | Consertar numa cópia segura e trazer de volta. |
-| 3 | **O Mural Corrompido** | `diff` · `restore` · `restore --staged` | Ver o que mudou e desfazer só o ruído, sem perder o que está certo. |
-| 4 | **Ecos de Possibilidades** | tudo até aqui, num problema maior | Duas realidades paralelas que convergem sem apagar nenhuma. |
-| 5 | **Linhas Cruzadas** | merge com **conflito** · `merge --abort` | Conflito não é erro: é o Git pedindo que você decida. |
-| 6 | **Ponto de Retorno** | `revert` · `stash` · `reset --soft/--hard` | As três formas de voltar atrás e o custo de cada uma. |
+A ordem segue uma trilha pedagógica: um conceito por fase, do mais simples ao mais perigoso, com fases elevadas que
+cobram tudo junto. O desenho completo está em [`docs/TRILHA_PEDAGOGICA.md`](docs/TRILHA_PEDAGOGICA.md).
+
+| # | Fase | Tipo | Comandos | Em uma frase |
+|---|---|---|---|---|
+| 1 | **Sala de Triagem** | tutorial | `init` · `status` · `add` · `commit` · `log` | Registrar o primeiro estado do mundo e ler a história. |
+| 2 | **O Mural Corrompido** | tutorial | `diff` · `restore` · `restore --staged` | Ver o que mudou e desfazer só o ruído, sem perder o que está certo. |
+| 3 | **A Ponte Quebrada** | tutorial | `branch` · `switch` · `merge` | Consertar numa cópia segura e trazer de volta. |
+| 4 | **Ecos de Possibilidades** | elevada | tudo até aqui, num problema maior | Duas realidades paralelas que convergem sem apagar nenhuma. |
+| 5 | **Linhas Cruzadas** | tutorial | merge com **conflito** · `merge --abort` | Conflito não é erro: é o Git pedindo que você decida. |
+| 6 | **Ponto de Retorno** | tutorial | `revert` · `stash` | Voltar atrás sem apagar nada. |
+| 7 | **A Câmara do Reset** | tutorial | `reset --soft/--hard` · `reflog` | Voltar atrás apagando, e a rede de segurança que lembra de tudo. |
+
+**Como o jogo ensina.** Cada tutorial vai de *mostro* (a IA apresenta o comando e pergunta o que vai acontecer) a
+*fazemos juntos* (o quadro dá o passo) e termina em *você faz* (só o objetivo, sem passo a passo). O **painel do
+repositório** (`R`) mostra sempre a pasta, a caixa e o histórico; as **dicas** (`H`) vêm em três níveis (objetivo,
+conceito, comando); o **glossário** fica no menu de pausa; e cada fase fecha com um cartão "No Git de verdade".
 
 <table>
 <tr>
@@ -50,12 +59,12 @@ Tudo usa **comandos reais** num terminal dentro do jogo, com respostas no estilo
 <td width="50%"><img src="docs/img/02-fase1-santuario.png" alt="Fase 1: o santuário"><br><sub><b>Fase 1</b> · o santuário e o Obelisco de Dados, o seu terminal</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/img/04-fase2-ponte-quebrada.png" alt="Fase 2: a ponte desligada"><br><sub><b>Fase 2</b> · a ponte está <i>desligada</i>, não caída</sub></td>
-<td width="50%"><img src="docs/img/05-fase2-ponte-montando.png" alt="Fase 2: a ponte se montando no merge"><br><sub>o <code>merge</code> acende as placas, uma a uma</sub></td>
+<td width="50%"><img src="docs/img/04-fase2-ponte-quebrada.png" alt="Fase 3: a ponte desligada"><br><sub><b>Fase 3</b> · a ponte está <i>desligada</i>, não caída</sub></td>
+<td width="50%"><img src="docs/img/05-fase2-ponte-montando.png" alt="Fase 3: a ponte se montando no merge"><br><sub>o <code>merge</code> acende as placas, uma a uma</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/06-fase3-mural.png" alt="Fase 3: o mural dos Escribas"><br><sub><b>Fase 3</b> · o ruído magenta é o que sobra do que ninguém registrou</sub></td>
-<td><img src="docs/img/07-fase3-oficina.png" alt="Fase 3: a oficina"><br><sub>a <i>Oficina</i>, o <i>Palco</i> e o <i>Arquivo</i> são a pasta, a staging e o commit</sub></td>
+<td><img src="docs/img/06-fase3-mural.png" alt="Fase 2: o mural dos Escribas"><br><sub><b>Fase 2</b> · o ruído magenta é o que sobra do que ninguém registrou</sub></td>
+<td><img src="docs/img/07-fase3-oficina.png" alt="Fase 2: a oficina"><br><sub>a <i>Oficina</i>, o <i>Palco</i> e o <i>Arquivo</i> são a pasta, a staging e o commit</sub></td>
 </tr>
 <tr>
 <td><img src="docs/img/09-fase4-vida.png" alt="Fase 4: a realidade vida-alternativa"><br><sub><b>Fase 4</b> · a branch <code>vida-alternativa</code>: outra realidade, de verdade</sub></td>
@@ -121,8 +130,10 @@ um commit que ninguém fez e uma pergunta que fica sem resposta. A história com
 | `T` | Abrir o terminal (perto de um Obelisco) |
 | `M` | Manual do Sistema |
 | `I` | Quadro da IA (recolher/abrir) |
+| `H` | Pedir uma dica (sobe um nível a cada pedido) |
+| `R` | Painel do repositório (recolher/abrir) |
 | `O` / `C` | Objetivos / Conceitos (Fase 4) |
-| `Esc` | Pausa: continuar, **Diário**, **Controles**, **Reiniciar fase**, sair |
+| `Esc` | Pausa: continuar, **Diário**, **Glossário**, **Controles**, **Reiniciar fase**, sair |
 
 ## Como rodar
 
@@ -130,7 +141,10 @@ um commit que ninguém fez e uma pergunta que fica sem resposta. A história com
 2. Clone o repositório e abra a pasta pelo Godot (`project.godot`).
 3. Aperte **F5**: o jogo abre no menu inicial.
 
-Para abrir uma fase direto, abra a cena dela (`fases/fase_N/fase_N.tscn`) e aperte **F6**.
+Para abrir uma fase direto, abra a cena dela (por exemplo `fases/ponte/ponte.tscn`) e aperte **F6**.
+
+Na primeira vez (ou se a pasta `.godot/` for apagada), abra o projeto no editor ou rode `godot --headless --path . --import`
+antes de jogar: sem a importação, os recursos não carregam.
 
 ## Testes
 
@@ -138,7 +152,7 @@ Cada fase tem teste automatizado em `test/`, que sai com código 1 se algo falha
 
 ```
 godot --headless --path . res://test/fluxo_fases_test.tscn
-godot --headless --path . res://test/conflito_historia_test.tscn
+godot --headless --path . res://test/trilha_auxilios_test.tscn
 ```
 
 A lista completa e o que cada teste cobre está em [`docs/PLANO_DAS_FASES.md`](docs/PLANO_DAS_FASES.md) (seção 10).
@@ -146,13 +160,14 @@ A lista completa e o que cada teste cobre está em [`docs/PLANO_DAS_FASES.md`](d
 ## Estrutura do projeto
 
 ```
-fases/            Fases 1 a 6 (cena, lógica, tutora, arte em PNG)
+fases/            Uma pasta por fase, com nome (triagem, mural, ponte, ecos, conflito, retorno, reset);
+                  a ordem fica em 00_Globals/global_fase_manager.gd
 terminal/         Terminal Git simulado, comandos e o repositório (GameState)
 atlas/            O Atlas das Ramificações (grafo do repositório)
 Dialogo/          A IA tutora, o prólogo e a caixa de diálogo
 GeneralNodes/     Menus, HUD recolhível, Manual, Notas e Diário, vitória/derrota
 Player/ Enemies/  Jogador e inimigos
-00_Globals/       Autoloads (FaseManager, LevelManager, PlayerManager)
+00_Globals/       Autoloads (FaseManager, Telemetria, LevelManager, PlayerManager)
 test/             Testes automatizados
 tools/            Geradores de arte e dos prints deste README
 docs/             Documentação e imagens
@@ -162,6 +177,7 @@ docs/             Documentação e imagens
 
 | Documento | Assunto |
 |---|---|
+| [`docs/TRILHA_PEDAGOGICA.md`](docs/TRILHA_PEDAGOGICA.md) | **A trilha pedagógica**: conteúdos, sequência, auxílios, objetivos e telemetria |
 | [`docs/GUIA_DESENVOLVEDOR.md`](docs/GUIA_DESENVOLVEDOR.md) | Inventário, itens, terminal, `GameState`, notas e ferramentas |
 | [`docs/PLANO_DAS_FASES.md`](docs/PLANO_DAS_FASES.md) | Roteiro fase a fase, comandos, decisões, testes |
 | [`docs/HISTORIA.md`](docs/HISTORIA.md) | A história completa do jogo (**com spoilers**) |
@@ -171,8 +187,9 @@ docs/             Documentação e imagens
 
 ## Roadmap
 
-- [x] Fases 1 a 6 jogáveis, com história, arte própria, notas e testes
-- [ ] **Fase 7: O Arquivo Vazio** (`reflog`, `cherry-pick`) e **Fase 8: O Apagador** (o chefe e a escolha final) — planejadas em [`docs/PLANO_FASES_7_8.md`](docs/PLANO_FASES_7_8.md)
+- [x] Fases 1 a 7 jogáveis, com história, arte própria, notas e testes
+- [x] Trilha pedagógica: sequência revista, você faz, previsão, dicas em níveis, painel do repositório, glossário e telemetria local
+- [ ] **Fase 8: O Apagador** (elevada final: o chefe e a escolha final, sem comando novo) — ver [`docs/PLANO_FASES_7_8.md`](docs/PLANO_FASES_7_8.md) e a trilha
 - [ ] Áudio (música e efeitos) para todas as fases
 
 ---
