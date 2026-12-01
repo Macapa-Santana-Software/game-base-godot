@@ -38,6 +38,8 @@
 [ext_resource type="Texture2D" path="res://fases/mural/arte/obelisco_ativo_ouro.png" id="57_oba"]
 [ext_resource type="Texture2D" path="res://fases/mural/arte/plataforma_terminal_ouro.png" id="58_plat"]
 [ext_resource type="Texture2D" path="res://fases/mural/arte/portal_saida_ouro.png" id="59_portal"]
+[ext_resource type="PackedScene" uid="uid://c7tut0ra5cn3a" path="res://Dialogo/Tutora/tutora.tscn" id="t1_tutora"]
+[ext_resource type="Script" uid="uid://dka2j7c407v4i" path="res://fases/mural/tutora_mural.gd" id="t2_script"]
 
 [sub_resource type="CanvasItemMaterial" id="Mat_soma"]
 blend_mode = 1
@@ -726,3 +728,7 @@ comandos = Array[String](["status", "diff", "restore", "add"])
 [node name="DefeatScreen" parent="." unique_id=1171980257 instance=ExtResource("17_derrota")]
 
 [node name="VictoryScreen" parent="." unique_id=1209605170 instance=ExtResource("18_vitoria")]
+
+[node name="Tutora" parent="." instance=ExtResource("t1_tutora")]
+script = ExtResource("t2_script")
+usar_itens_do_mapa = false

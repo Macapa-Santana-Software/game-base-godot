@@ -28,21 +28,17 @@ const AUTOR_PASSADO := "E."
 @export var cor_luz: Color = Color("FF5A3C")
 
 var fase_concluida: bool = false
-var tutora: TutoraPonte
+@onready var tutora: TutoraPonte = $Tutora
 var _ponte_pisada: bool = false
 
 
+# O histórico da ponte é montado antes dos filhos (a tutora da cena já o encontra pronto).
+func _enter_tree() -> void:
+	_garantir_historico()
+
 func _ready() -> void:
 	_aplicar_tema()
-	_garantir_historico()
 	_configurar_camera()
-
-	var arquivos_requeridos: Array[String] = []
-	for item in get_tree().get_nodes_in_group(ItemColetavel.GRUPO_ARQUIVOS):
-		arquivos_requeridos.append(item.nome_do_item)
-	tutora = TutoraPonte.new()
-	tutora.arquivos_requeridos = arquivos_requeridos
-	add_child(tutora)
 
 	$Passagem.body_entered.connect(_on_passagem_body_entered)
 	ponte.ponte_concluida.connect(_liberar_saida)

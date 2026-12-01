@@ -1,0 +1,266 @@
+[gd_scene format=3 uid="uid://c7tut0ra5cn3a"]
+
+[ext_resource type="Script" uid="uid://dpm6tslf8yq1n" path="res://Dialogo/Fase1/tutora_fase_1.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://up5fpcae88u5" path="res://GeneralNodes/UI/tema_santuario.tres" id="2_tema"]
+[ext_resource type="FontFile" uid="uid://btp4slsouuu3s" path="res://Dialogo/MonospacePixel.ttf" id="3_fonte"]
+
+[sub_resource type="StyleBoxFlat" id="Estilo_cabecalho"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 2.0
+bg_color = Color(0.11, 0.153, 0.259, 1)
+border_width_bottom = 2
+border_color = Color(0.317647, 0.811765, 0.4, 1)
+
+[sub_resource type="StyleBoxFlat" id="Aba_normal"]
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+bg_color = Color(0.094, 0.133, 0.227, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.227, 0.29, 0.439, 1)
+
+[sub_resource type="StyleBoxFlat" id="Aba_destaque"]
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+bg_color = Color(0.125, 0.173, 0.282, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.211765, 0.839216, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="Aba_ativa"]
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+bg_color = Color(0.2, 0.16, 0.37, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.537255, 0.392157, 0.847059, 1)
+
+[sub_resource type="StyleBoxFlat" id="Botao_normal"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(0.094, 0.133, 0.227, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.227, 0.29, 0.439, 1)
+
+[sub_resource type="StyleBoxFlat" id="Botao_destaque"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(0.125, 0.173, 0.282, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.211765, 0.839216, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="Balao"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.317647, 0.811765, 0.4, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Tutora" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="Raiz" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Painel" type="PanelContainer" parent="Raiz"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 0
+offset_left = 344.0
+offset_top = 34.0
+offset_right = 474.0
+offset_bottom = 120.0
+theme = ExtResource("2_tema")
+
+[node name="Margem" type="MarginContainer" parent="Raiz/Painel"]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Coluna" type="VBoxContainer" parent="Raiz/Painel/Margem"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Cabecalho" type="PanelContainer" parent="Raiz/Painel/Margem/Coluna"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Estilo_cabecalho")
+
+[node name="Linha" type="HBoxContainer" parent="Raiz/Painel/Margem/Coluna/Cabecalho"]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="Raiz/Painel/Margem/Coluna/Cabecalho/Linha"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.317647, 0.811765, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 6
+text = "IA - PRÓXIMO PASSO"
+
+[node name="Fechar" type="Button" parent="Raiz/Painel/Margem/Coluna/Cabecalho/Linha"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 7
+theme_override_styles/normal = SubResource("Botao_normal")
+theme_override_styles/hover = SubResource("Botao_destaque")
+theme_override_styles/pressed = SubResource("Botao_destaque")
+text = "X"
+
+[node name="Etapa" type="Label" parent="Raiz/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.878431, 0.541176, 1)
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 5
+text = "VOCÊ FAZ: sem passo a passo"
+horizontal_alignment = 1
+
+[node name="TextoPasso" type="RichTextLabel" parent="Raiz/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("3_fonte")
+theme_override_font_sizes/normal_font_size = 6
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="SeparadorComandos" type="HSeparator" parent="Raiz/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TituloComandos" type="Label" parent="Raiz/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.317647, 0.811765, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 5
+text = "COMANDOS"
+horizontal_alignment = 1
+
+[node name="TextoComandos" type="RichTextLabel" parent="Raiz/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("3_fonte")
+theme_override_font_sizes/normal_font_size = 6
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="BotaoDica" type="Button" parent="Raiz/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 6
+theme_override_styles/normal = SubResource("Botao_normal")
+theme_override_styles/hover = SubResource("Botao_destaque")
+theme_override_styles/pressed = SubResource("Botao_destaque")
+text = "PEDIR DICA [H]"
+
+[node name="Aba" type="Button" parent="Raiz"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 0
+offset_left = 304.0
+offset_top = 34.0
+offset_right = 344.0
+offset_bottom = 62.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 7
+theme_override_styles/normal = SubResource("Aba_normal")
+theme_override_styles/hover = SubResource("Aba_destaque")
+theme_override_styles/focus = SubResource("Aba_destaque")
+theme_override_styles/pressed = SubResource("Aba_ativa")
+theme_override_styles/hover_pressed = SubResource("Aba_ativa")
+text = "IA
+[I]"
+
+[node name="Selo" type="ColorRect" parent="Raiz/Aba"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(0.85098, 0.298039, 0.568627, 1)
+
+[node name="Balao" type="PanelContainer" parent="Raiz"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 6.0
+offset_right = 100.0
+offset_bottom = 6.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Balao")
+
+[node name="TextoBalao" type="RichTextLabel" parent="Raiz/Balao"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(192, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/normal_font = ExtResource("3_fonte")
+theme_override_font_sizes/normal_font_size = 6
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
