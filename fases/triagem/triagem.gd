@@ -21,6 +21,8 @@ func _ready() -> void:
 		_arquivos_requeridos.append(item.nome_do_item)
 
 	GameState.commit_realizado.connect(_on_commit_realizado)
+	# A tutora (nó filho, conectada antes) marca log_visto; aqui só se confere se a saída pode abrir.
+	GameState.log_consultado.connect(func(_branch: String) -> void: _on_commit_realizado({}))
 	exit_area.unlocked_entered.connect(_on_exit_area_unlocked_entered)
 	victory_screen.proxima_fase_pressed.connect(_on_proxima_fase_pressed)
 
@@ -30,7 +32,10 @@ func _on_proxima_fase_pressed() -> void:
 
 func _on_commit_realizado(_commit_info: Dictionary) -> void:
 	# A saída só abre quando TODOS os arquivos da fase foram registrados (a IA avisa o que falta)
-	if GameState.arquivos_pendentes(_arquivos_requeridos).is_empty():
+	# e o aluno leu a história que construiu (git log), que fecha a fase.
+	if GameState.commits.is_empty() or not GameState.arquivos_pendentes(_arquivos_requeridos).is_empty():
+		return
+	if GameState.progresso_tutoria.get("log_visto", false):
 		exit_area.unlock()
 
 func _on_exit_area_unlocked_entered() -> void:

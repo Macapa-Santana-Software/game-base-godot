@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://atlas/atlas_ui.tscn" id="r24"]
 [ext_resource type="Script" uid="uid://b3eah481dgs4q" path="res://fases/ecos/interface/painel_objetivos_fase_4.gd" id="r25"]
 [ext_resource type="Script" uid="uid://cjdkxv4discoy" path="res://fases/ecos/interface/painel_conceitos_fase_4.gd" id="r26"]
+[ext_resource type="PackedScene" uid="uid://cr3p0p41n3l0a" path="res://GeneralNodes/PainelRepositorio/painel_repositorio.tscn" id="t4_repo"]
 
 [node name="Fase4" type="Node2D" unique_id=1567771168]
 y_sort_enabled = true
@@ -116,3 +117,6 @@ script = ExtResource("r25")
 
 [node name="PainelConceitos" type="CanvasLayer" parent="." unique_id=1730004102]
 script = ExtResource("r26")
+
+[node name="PainelRepositorio" parent="." instance=ExtResource("t4_repo")]
+aberto_por_padrao = false

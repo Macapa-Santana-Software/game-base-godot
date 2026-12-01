@@ -1,0 +1,117 @@
+[gd_scene format=3 uid="uid://bpr3v1s4o0qz5"]
+
+[ext_resource type="Script" path="res://GeneralNodes/Previsao/pergunta_previsao.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://up5fpcae88u5" path="res://GeneralNodes/UI/tema_santuario.tres" id="2_tema"]
+[ext_resource type="FontFile" uid="uid://btp4slsouuu3s" path="res://Dialogo/MonospacePixel.ttf" id="3_fonte"]
+
+[sub_resource type="StyleBoxFlat" id="Cabecalho"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.11, 0.153, 0.259, 1)
+border_width_bottom = 2
+border_color = Color(1, 0.878431, 0.541176, 1)
+
+[node name="PerguntaPrevisao" type="CanvasLayer"]
+process_mode = 3
+layer = 90
+script = ExtResource("1_script")
+
+[node name="Fundo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Centro" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Painel" type="PanelContainer" parent="Centro"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme = ExtResource("2_tema")
+
+[node name="Margem" type="MarginContainer" parent="Centro/Painel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Coluna" type="VBoxContainer" parent="Centro/Painel/Margem"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Cabecalho" type="PanelContainer" parent="Centro/Painel/Margem/Coluna"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Cabecalho")
+
+[node name="Titulo" type="Label" parent="Centro/Painel/Margem/Coluna/Cabecalho"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.878431, 0.541176, 1)
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 7
+text = "ANTES DE RODAR: O QUE VAI ACONTECER?"
+horizontal_alignment = 1
+
+[node name="Pergunta" type="Label" parent="Centro/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(264, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 8
+text = "Pergunta"
+autowrap_mode = 3
+
+[node name="Opcao1" type="Button" parent="Centro/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 7
+text = "1) Opção"
+alignment = 0
+autowrap_mode = 3
+
+[node name="Opcao2" type="Button" parent="Centro/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 7
+text = "2) Opção"
+alignment = 0
+autowrap_mode = 3
+
+[node name="Opcao3" type="Button" parent="Centro/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 7
+text = "3) Opção"
+alignment = 0
+autowrap_mode = 3
+
+[node name="Retorno" type="Label" parent="Centro/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(264, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 7
+text = "Retorno"
+autowrap_mode = 3
+
+[node name="Continuar" type="Button" parent="Centro/Painel/Margem/Coluna"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("3_fonte")
+theme_override_font_sizes/font_size = 7
+text = "CONTINUAR"

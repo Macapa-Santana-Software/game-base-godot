@@ -15,6 +15,8 @@ const VERSAO_FORMATO := 1
 
 ## Desligue para não gravar nada (ex.: durante o desenvolvimento).
 @export var ativa: bool = true
+## Para testes: registra os eventos em memória (mesmo numa cena de teste), sem tocar o disco.
+var somente_memoria: bool = false
 
 var _inicio_ms: int = 0
 var _caminho: String = ""
@@ -57,6 +59,8 @@ func _fase_atual() -> int:
 
 
 func _gravando() -> bool:
+	if somente_memoria:
+		return true
 	if not ativa:
 		return false
 	var cena := get_tree().current_scene
@@ -74,7 +78,8 @@ func registrar(tipo: String, dados: Dictionary = {}) -> void:
 	}
 	evento.merge(dados)
 	_eventos.append(evento)
-	_salvar()
+	if not somente_memoria:
+		_salvar()
 
 
 ## A fase atual foi concluída (portal atravessado).

@@ -31,6 +31,9 @@
 [ext_resource type="Texture2D" path="res://itens/fase1/sprites/arquivo_main.png" id="26_tex_main"]
 [ext_resource type="PackedScene" uid="uid://c7tut0ra5cn3a" path="res://Dialogo/Tutora/tutora.tscn" id="t1_tutora"]
 [ext_resource type="PackedScene" uid="uid://dlp8m8w1c2k3j" path="res://Dialogo/Fase1/DialogoFase1.tscn" id="t3_dialogo"]
+[ext_resource type="PackedScene" uid="uid://cr3p0p41n3l0a" path="res://GeneralNodes/PainelRepositorio/painel_repositorio.tscn" id="t4_repo"]
+[ext_resource type="PackedScene" uid="uid://bpr3v1s4o0qz5" path="res://GeneralNodes/Previsao/pergunta_previsao.tscn" id="t5_previsao"]
+[ext_resource type="Resource" path="res://terminal/config/terminal_triagem.tres" id="t6_config"]
 
 [node name="Playground" type="Node2D"]
 y_sort_enabled = true
@@ -254,8 +257,10 @@ position = Vector2(176, 208)
 
 [node name="TerminalUI" parent="." instance=ExtResource("9_terminal_ui")]
 visible = false
+config = ExtResource("t6_config")
 
 [node name="ManualSistema" parent="." instance=ExtResource("99_manual")]
+comandos = Array[String](["init", "status", "add", "commit", "log"])
 
 [node name="PlayerHealthUI" parent="." instance=ExtResource("12_hp")]
 
@@ -294,3 +299,8 @@ fase = 1
 [node name="DialogoFase1" parent="." instance=ExtResource("t3_dialogo")]
 
 [node name="Tutora" parent="." instance=ExtResource("t1_tutora")]
+log_no_fim = true
+
+[node name="PainelRepositorio" parent="." instance=ExtResource("t4_repo")]
+
+[node name="PerguntaPrevisao" parent="." instance=ExtResource("t5_previsao")]

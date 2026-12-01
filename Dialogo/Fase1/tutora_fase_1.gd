@@ -41,6 +41,9 @@ var arquivos_requeridos: Array[String] = []
 ## Lê os arquivos requeridos dos itens colocados no mapa (grupo de ItemColetavel) quando a fase
 ## não os informou. As fases que não pedem arquivos (Mural, Conflito...) desligam no Inspetor.
 @export var usar_itens_do_mapa: bool = true
+## Fase 1: depois de registrar tudo, o aluno lê a história com `git log` antes de o portal abrir
+## (o log fecha o conceito de commit como foto). Ligado na cena da Triagem.
+@export var log_no_fim: bool = false
 
 # Nós do quadro, do balão e da aba: vivem na cena (Dialogo/Tutora/tutora.tscn), editáveis no Inspetor.
 @onready var _raiz: Control = %Raiz
@@ -54,6 +57,8 @@ var arquivos_requeridos: Array[String] = []
 @onready var _botao_fechar: Button = %Fechar
 @onready var _balao: PanelContainer = %Balao
 @onready var _texto_balao: RichTextLabel = %TextoBalao
+@onready var _etapa: Label = %Etapa
+@onready var _botao_dica: Button = %BotaoDica
 var _aberto: bool = true
 var _tween_painel: Tween
 var _tween_selo: Tween
@@ -78,6 +83,8 @@ func _ready() -> void:
 	GameState.arquivos_preparados.connect(_on_arquivos_preparados)
 	GameState.commit_realizado.connect(_on_commit_realizado)
 	GameState.comando_falhou.connect(_on_comando_falhou)
+	if log_no_fim:
+		GameState.log_consultado.connect(_on_log_no_fim.unbind(1))
 
 	# A tutora é um nó da cena da fase e fica pronta ANTES do script da fase: o quadro só é
 	# preenchido depois que a fase inteira terminou de montar o repositório e os itens.
@@ -98,6 +105,8 @@ func _estado() -> String:
 	var pendentes := GameState.arquivos_pendentes(arquivos_requeridos)
 
 	if not GameState.commits.is_empty() and pendentes.is_empty():
+		if log_no_fim and not GameState.progresso_tutoria.get("log_visto", false):
+			return "log"
 		return "concluido"
 	if not GameState.staging_area.is_empty():
 		return "commit"
@@ -132,6 +141,8 @@ func _arquivo_exemplo() -> String:
 func _detalhado() -> bool:
 	if GameState.progresso_tutoria["nivel_explicacao"] != "breve":
 		return true
+	if _nivel_dica(_estado()) >= 3:  # o aluno pediu o comando (dica de nível 3)
+		return true
 	return GameState.progresso_tutoria["erros_consecutivos"] >= FALHAS_PARA_AJUDA_DIRETA
 
 # Libera os comandos um de cada vez, conforme o jogador avança (comandos novos só depois do anterior)
@@ -145,6 +156,8 @@ func _sincronizar_comandos() -> void:
 		liberados.append("add")
 	if tem_staging or tem_commit:
 		liberados.append("commit")
+	if log_no_fim and _estado() in ["log", "concluido"]:
+		liberados.append("log")
 	var mudou := not GameState.liberacao_progressiva or liberados != GameState.comandos_liberados
 	GameState.liberacao_progressiva = true
 	GameState.comandos_liberados = liberados
@@ -158,6 +171,182 @@ func _primeira_vez(chave: String) -> bool:
 		return false
 	explicados[chave] = true
 	return true
+
+# ---------------------------------------------------------------------------
+# Auxílios pedagógicos (docs/TRILHA_PEDAGOGICA.md §5 e §7)
+#   * etapa "você faz": estados que repetem o que já foi visto; o quadro mostra só o objetivo
+#     e todos os comandos da fase ficam liberados (escolher o comando é a habilidade);
+#   * dicas em três níveis: 1 = objetivo, 2 = conceito, 3 = o comando exato;
+#   * previsão: antes do primeiro uso de um comando-chave, "o que vai acontecer?";
+#   * tempo parado: depois de um tempo sem avançar, a IA lembra que dá para pedir dica.
+# As subclasses só preenchem os dados: _estados_voce_faz(), _objetivo(), _conceito_da_etapa()
+# e _previsoes(). Os mecanismos ficam aqui.
+# ---------------------------------------------------------------------------
+
+## Segundos no mesmo estado (jogando ou no terminal) até a IA sugerir uma dica.
+@export var segundos_para_sugerir_dica: float = 60.0
+var _tempo_parado: float = 0.0
+var _sugeriu_dica: bool = false
+var _previsao_aberta: bool = false
+
+## Estados da fase que são "você faz". Padrão (Fase 1): depois do primeiro commit, registrar os
+## arquivos que faltam é repetir o ciclo que o aluno acabou de aprender.
+func _estados_voce_faz() -> Array[String]:
+	if GameState.commits.is_empty():
+		return []
+	return ["coletar_resto", "add_resto", "commit"]
+
+func _voce_faz() -> bool:
+	return _estado() in _estados_voce_faz()
+
+## No "você faz" as falas dão só o objetivo, a menos que o comando seja pedido (nível 3 ou ajuda forçada).
+func _so_objetivo(estado: String, forcar_comando: bool) -> bool:
+	return not forcar_comando and estado in _estados_voce_faz() and _nivel_dica(estado) < 3
+
+## Nível 1 da dica (e o texto do quadro no "você faz"): O QUE fazer, sem dizer o comando.
+func _objetivo(estado: String) -> String:
+	match estado:
+		"coletar_resto":
+			return "Registre os arquivos que faltam (%s). Você já sabe o caminho." % _lista(_faltam_coletar())
+		"add_resto":
+			return "Há arquivos novos na sala. Faça o Git registrá-los, do jeito que você acabou de aprender."
+		"commit":
+			return "A caixa está pronta. Falta o registro."
+		"log":
+			return "Tudo registrado. Agora olhe a história que você construiu."
+	return _texto_do_quadro(estado)
+
+## Nível 2 da dica: o CONCEITO por trás do passo ("" = pula direto para o nível 3).
+func _conceito_da_etapa(estado: String) -> String:
+	match estado:
+		"init":
+			return "Antes de registrar qualquer coisa, a pasta precisa virar um %s: o caderno onde o Git guarda a história." % _conceito("repositório")
+		"status":
+			return "Antes de agir, olhe: o Git separa o que está solto na sala (%s) do que já está na caixa." % _conceito("untracked")
+		"add", "add_resto", "coletar_resto":
+			return "O Git só registra o que está na %s. Primeiro os arquivos vão para a caixa; só depois vem a foto." % _conceito("caixa (staging area)")
+		"commit":
+			return "O %s tira uma foto de TUDO que está na caixa e guarda no histórico, com uma mensagem." % _conceito("commit")
+		"log":
+			return "Cada commit é um marco no histórico. Há um comando que lê esses marcos, do mais novo ao mais antigo."
+	return ""
+
+## Perguntas de previsão, por estado: { estado: { pergunta, opcoes: [3], correta: int, explicacao } }.
+## São feitas uma vez, com o terminal aberto, ANTES de o aluno rodar o comando daquele estado.
+func _previsoes() -> Dictionary:
+	return {
+		"add": {
+			"pergunta": "Você vai rodar git add num arquivo solto. O que acontece com ele?",
+			"opcoes": ["Ele é registrado para sempre no histórico.", "Ele vai para a caixa (staging area) e espera o commit.", "Ele é apagado da sala."],
+			"correta": 1,
+			"explicacao": "O add só SEPARA o arquivo na caixa. O registro de verdade é o commit.",
+		},
+		"commit": {
+			"pergunta": "A caixa tem arquivos. O que o git commit vai fazer?",
+			"opcoes": ["Tirar uma foto do que está na caixa e esvaziá-la.", "Apagar os arquivos da sala.", "Registrar todos os arquivos da sala, até os soltos."],
+			"correta": 0,
+			"explicacao": "O commit fotografa SÓ o que está na caixa. Os arquivos continuam na sala.",
+		},
+	}
+
+func _nivel_dica(estado: String) -> int:
+	var niveis: Dictionary = GameState.progresso_tutoria.get("dicas_nivel", {})
+	return int(niveis.get(estado, 0))
+
+## Pede a próxima dica do estado atual (1 → 2 → 3). Chamado pela tecla H, pelo botão do quadro e por `git help`.
+func pedir_dica(gatilho: String = "pedido") -> void:
+	var estado := _estado()
+	if estado == "concluido":
+		return
+	var tutoria := GameState.progresso_tutoria
+	if not tutoria.has("dicas_nivel"):
+		tutoria["dicas_nivel"] = {}
+	# O nível 1 (o objetivo) já está sempre à vista no quadro: a primeira dica pedida é o conceito.
+	var nivel := clampi(_nivel_dica(estado) + 1, 2, 3)
+	var texto := _texto_da_dica(estado, nivel)
+	if nivel == 2 and texto.is_empty():
+		nivel = 3
+		texto = _texto_da_dica(estado, 3)
+	tutoria["dicas_nivel"][estado] = nivel
+	tutoria["dicas_usadas"] += 1
+	_tempo_parado = 0.0
+	Telemetria.registrar("dica", {"nivel": nivel, "gatilho": gatilho, "etapa": estado})
+	var linha := "[color=%s]Dica %d/3:[/color] %s" % [COR_CMD, nivel, texto]
+	if _terminal_aberto:
+		_falar([linha])
+	else:
+		_dizer("Dica %d/3: %s" % [nivel, texto])
+	_atualizar_quadro()
+
+func _texto_da_dica(estado: String, nivel: int) -> String:
+	match nivel:
+		1:
+			return _objetivo(estado)
+		2:
+			return _conceito_da_etapa(estado)
+	return _proximo_passo_terminal(estado, true)
+
+## No "você faz" ficam liberados todos os comandos da fase que o aluno JÁ CONHECE (das fases anteriores
+## da trilha ou já apresentados nesta): escolher o comando faz parte do desafio. Os que a IA ainda vai
+## apresentar continuam guardados.
+func _liberar_comandos_da_fase() -> void:
+	var ui = get_tree().get_first_node_in_group("terminal_ui")
+	if ui == null or ui.config == null:
+		return
+	var conhecidos: Array = FaseManager.comandos_conhecidos_antes() + GameState.progresso_tutoria.get("comandos_vistos", [])
+	var mudou := false
+	for comando in ui.config.comandos:
+		if comando in conhecidos and comando not in GameState.comandos_liberados:
+			GameState.comandos_liberados.append(comando)
+			mudou = true
+	if mudou:
+		GameState.comandos_atualizados.emit()
+
+## Telemetria: registra cada etapa pedagógica nova (estado e se é "você faz") uma vez por fase.
+func _registrar_etapa(estado: String, voce_faz: bool) -> void:
+	var vistas: Dictionary = GameState.progresso_tutoria.get("etapas_registradas", {})
+	if vistas.has(estado):
+		return
+	vistas[estado] = true
+	GameState.progresso_tutoria["etapas_registradas"] = vistas
+	Telemetria.registrar("etapa", {"etapa": estado, "voce_faz": voce_faz})
+
+## Previsão: pergunta uma vez por estado, com o terminal aberto, antes do comando daquele estado.
+func _tentar_previsao(estado: String) -> void:
+	if not _terminal_aberto or _previsao_aberta or estado != _estado():
+		return
+	var dados: Dictionary = _previsoes().get(estado, {})
+	if dados.is_empty():
+		return
+	var feitas: Dictionary = GameState.progresso_tutoria.get("previsoes_feitas", {})
+	if feitas.has(estado):
+		return
+	var widget := get_tree().get_first_node_in_group(PerguntaPrevisao.GRUPO) as PerguntaPrevisao
+	if widget == null:
+		return
+	feitas[estado] = true
+	GameState.progresso_tutoria["previsoes_feitas"] = feitas
+	_previsao_aberta = true
+	widget.perguntar(dados)
+	var resposta: Array = await widget.respondida
+	_previsao_aberta = false
+	Telemetria.registrar("previsao", {"etapa": estado, "pergunta": dados["pergunta"],
+		"escolha": resposta[0], "acertou": resposta[1]})
+	_falar(["Vamos conferir na prática. Rode o comando e veja se a sua previsão se confirma."])
+
+func _process(delta: float) -> void:
+	# Conta o tempo sem avançar só quando o aluno pode agir (jogando ou com o terminal aberto).
+	if _sugeriu_dica or _previsao_aberta or (get_tree().paused and not _terminal_aberto):
+		return
+	_tempo_parado += delta
+	if _tempo_parado < segundos_para_sugerir_dica or _estado() == "concluido":
+		return
+	_sugeriu_dica = true
+	Telemetria.registrar("sugestao_dica", {"etapa": _estado()})
+	if _terminal_aberto:
+		_falar(["Travou? Sem problema: %s (ou o botão no quadro) dá uma dica, um nível de cada vez." % _cmd("git help")])
+	else:
+		_dizer("Travou? Aperte H para uma dica, um nível de cada vez.")
 
 # ---------------------------------------------------------------------------
 # Formatação
@@ -181,6 +370,7 @@ func _lista(nomes: Array) -> String:
 
 # Adia a escrita para depois que o terminal imprimir a saída do próprio comando
 func _falar(linhas: Array, prefixo: String = PREFIXO_TERMINAL) -> void:
+	_tempo_parado = 0.0  # a IA respondeu a algo que o aluno fez: ele não está parado
 	_escrever_no_terminal.bind(linhas, prefixo).call_deferred()
 
 ## Último lote falado e o tamanho do histórico logo depois dele. O histórico do terminal não se apaga
@@ -205,6 +395,8 @@ func _escrever_no_terminal(linhas: Array, prefixo: String = PREFIXO_TERMINAL) ->
 
 # Frase curta com o próximo passo, no formato de fala do terminal
 func _proximo_passo_terminal(estado: String, forcar_comando: bool = false) -> String:
+	if _so_objetivo(estado, forcar_comando):
+		return _objetivo(estado)
 	var faltam := _faltam_coletar()
 	var detalhado := forcar_comando or _detalhado()
 	match estado:
@@ -228,6 +420,8 @@ func _proximo_passo_terminal(estado: String, forcar_comando: bool = false) -> St
 			if not detalhado:
 				return "Há arquivos novos na sala. Você já sabe o que fazer: separe-os na caixa e registre. (Em dúvida, %s.)" % _cmd("git help")
 			return "Há arquivos novos na sala. Repita o ciclo: %s e depois %s." % [_cmd("git add ."), _cmd("git commit -m \"mensagem\"")]
+		"log":
+			return "Tudo registrado! Antes de sair, olhe a história que você construiu: %s." % _cmd("git log")
 		"concluido":
 			return "Tudo registrado! Saia do terminal e vá até o portal de saída (ele acendeu)."
 	return ""
@@ -272,10 +466,7 @@ func _on_terminal_fechado() -> void:
 
 # `git help`: conta como dica pedida e a IA devolve o próximo passo com o comando completo
 func _on_ajuda_pedida() -> void:
-	var tutoria := GameState.progresso_tutoria
-	tutoria["dicas_usadas"] += 1
-	_falar(["Essa é a lista. E agora? " + _proximo_passo_terminal(_estado(), true)])
-	_atualizar_quadro()
+	pedir_dica("git help")
 
 func _on_repositorio_inicializado() -> void:
 	GameState.progresso_tutoria["erros_consecutivos"] = 0
@@ -344,7 +535,10 @@ func _on_commit_realizado(info: Dictionary) -> void:
 		linhas.append("Novo save point criado com %s." % _lista(arquivos))
 
 	var pendentes := GameState.arquivos_pendentes(arquivos_requeridos)
-	if pendentes.is_empty():
+	if pendentes.is_empty() and _estado() == "log":
+		linhas.append("Todos os arquivos estão registrados: a sala está consertada!")
+		linhas.append(_proximo_passo_terminal("log", true))
+	elif pendentes.is_empty():
 		linhas.append("Todos os arquivos estão registrados: a sala está consertada! A saída foi liberada. Saia do terminal (Esc) e vá até ela.")
 	else:
 		linhas.append("Mas a saída só abre quando TODOS os arquivos estiverem registrados. Faltam: %s." % _lista(pendentes))
@@ -354,6 +548,19 @@ func _on_commit_realizado(info: Dictionary) -> void:
 	GameState.progresso_tutoria["nivel_explicacao"] = "breve"
 
 	_falar(linhas)
+	_atualizar_quadro()
+
+## Fase 1: o `git log` final. Cada foto aparece com a sua mensagem, da mais nova para a mais antiga.
+func _on_log_no_fim() -> void:
+	var tutoria := GameState.progresso_tutoria
+	tutoria["erros_consecutivos"] = 0
+	var primeira: bool = not tutoria.get("log_visto", false)
+	tutoria["log_visto"] = true
+	if primeira:
+		_falar([
+			"Essa é a sua história: cada %s é uma foto, com a mensagem que você escreveu, da mais nova para a mais antiga." % _conceito("commit"),
+			"Ela fica guardada para sempre. É por isso que mensagens claras importam. A saída foi liberada!",
+		])
 	_atualizar_quadro()
 
 func _on_comando_falhou(comando: String, motivo: String) -> void:
@@ -367,9 +574,12 @@ func _on_comando_falhou(comando: String, motivo: String) -> void:
 		linhas.append(_proximo_passo_terminal(_estado(), true))
 		tutoria["erros_consecutivos"] = 0
 	elif tutoria["erros_consecutivos"] >= FALHAS_PARA_AJUDA_DIRETA:
-		# Andaime: 1ª falha = pista conceitual; falhas seguidas = resposta direta
+		# Andaime: 1ª falha = só a explicação do erro; a partir da 2ª seguida, a dica sobe um nível
+		# por vez (objetivo -> conceito -> comando), como se o aluno tivesse pedido.
 		tutoria["ajudas_automaticas"] += 1
-		linhas.append("Calma, vamos juntos. " + _proximo_passo_terminal(_estado(), true))
+		_falar(linhas)
+		pedir_dica("erro")
+		return
 
 	_falar(linhas)
 	_atualizar_quadro()
@@ -416,6 +626,7 @@ func _configurar_quadro() -> void:
 	_botao_fechar.pressed.connect(func() -> void:
 		if _aberto:
 			alternar_quadro())
+	_botao_dica.pressed.connect(pedir_dica.bind("botao"))
 	# Adiado: só depois que _on_terminal_aberto/_fechado atualizaram _terminal_aberto
 	GameState.terminal_aberto.connect(_reaplicar_aba, CONNECT_DEFERRED)
 	GameState.terminal_fechado.connect(_reaplicar_aba, CONNECT_DEFERRED)
@@ -435,6 +646,10 @@ func alternar_quadro() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pedir_dica") and not (get_tree().paused and not _terminal_aberto):
+		pedir_dica("tecla H")
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I:
 		if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
 			return
@@ -536,8 +751,21 @@ func _reposicionar() -> void:
 
 func _atualizar_quadro() -> void:
 	_sincronizar_comandos()
+	var vistos: Array = GameState.progresso_tutoria.get("comandos_vistos", [])
+	for comando in GameState.comandos_liberados:
+		if comando not in vistos:
+			vistos.append(comando)
+	GameState.progresso_tutoria["comandos_vistos"] = vistos
 	var estado := _estado()
-	_texto_passo.text = _texto_do_quadro(estado)
+	var voce_faz := _voce_faz()
+	if voce_faz:
+		_liberar_comandos_da_fase()
+	# "Você faz": o quadro mostra só o objetivo, até o aluno pedir a dica de nível 3.
+	var sem_passo := voce_faz and _nivel_dica(estado) < 3
+	_etapa.visible = sem_passo
+	_texto_passo.text = _objetivo(estado) if sem_passo else _texto_do_quadro(estado)
+	_botao_dica.visible = estado != "concluido"
+	_registrar_etapa(estado, voce_faz)
 
 	var comandos := _comandos_revelados(estado)
 	var tem_comandos := not comandos.is_empty()
@@ -548,7 +776,11 @@ func _atualizar_quadro() -> void:
 
 	if _estado_anterior != "" and estado != _estado_anterior:
 		_piscar()
+	if estado != _estado_anterior:
+		_tempo_parado = 0.0
+		_sugeriu_dica = false
 	_estado_anterior = estado
+	_tentar_previsao.call_deferred(estado)
 	_reposicionar.call_deferred()
 
 func _texto_do_quadro(estado: String) -> String:
@@ -578,6 +810,8 @@ func _texto_do_quadro(estado: String) -> String:
 			if not _detalhado():
 				return "Há arquivos novos: %s\nRegistre-os no terminal. (git help ajuda)" % _lista(pendentes)
 			return "Há arquivos novos: %s\nNo terminal: %s e %s." % [_lista(pendentes), _cmd("git add ."), _cmd("git commit")]
+		"log":
+			return "Tudo registrado!\nVeja a história:\n%s" % _cmd("git log")
 		"concluido":
 			return "Tudo registrado!\nVá até o portal de saída, que acendeu."
 	return ""
@@ -593,6 +827,8 @@ func _comandos_revelados(estado: String) -> Array[String]:
 		linhas.append("%s: põe na caixa" % _cmd("git add nome"))
 	if "commit" in GameState.comandos_liberados:
 		linhas.append("%s: tira a foto" % _cmd("git commit -m \"msg\""))
+	if "log" in GameState.comandos_liberados:
+		linhas.append("%s: mostra as fotos" % _cmd("git log"))
 	if not linhas.is_empty():
 		linhas.append("%s: lista os comandos" % _cmd("git help"))
 	return linhas

@@ -40,6 +40,8 @@
 [ext_resource type="Texture2D" uid="uid://cvgdvviwwerhg" path="res://fases/ponte/arte/obelisco_ativo_brasa.png" id="51_oba"]
 [ext_resource type="PackedScene" uid="uid://c7tut0ra5cn3a" path="res://Dialogo/Tutora/tutora.tscn" id="t1_tutora"]
 [ext_resource type="Script" uid="uid://bn66jsb5yn3gf" path="res://fases/ponte/tutora_ponte.gd" id="t2_script"]
+[ext_resource type="PackedScene" uid="uid://cr3p0p41n3l0a" path="res://GeneralNodes/PainelRepositorio/painel_repositorio.tscn" id="t4_repo"]
+[ext_resource type="PackedScene" uid="uid://bpr3v1s4o0qz5" path="res://GeneralNodes/Previsao/pergunta_previsao.tscn" id="t5_previsao"]
 
 [sub_resource type="CanvasItemMaterial" id="Mat_soma"]
 blend_mode = 1
@@ -520,3 +522,7 @@ fase = 2
 
 [node name="Tutora" parent="." instance=ExtResource("t1_tutora")]
 script = ExtResource("t2_script")
+
+[node name="PainelRepositorio" parent="." instance=ExtResource("t4_repo")]
+
+[node name="PerguntaPrevisao" parent="." instance=ExtResource("t5_previsao")]
