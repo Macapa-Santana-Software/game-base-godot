@@ -3,15 +3,16 @@ extends Node
 ## Controla apenas a progressao entre fases.
 ## O estado do Git de cada fase continua sob responsabilidade do GameState.
 
-## Lista ordenada de fases. O indice 0 representa a Fase 1.
-## Fase 1 = res://fases/triagem/triagem.tscn (antigo playground.tscn).
+## Lista ordenada de fases (a trilha pedagógica: docs/TRILHA_PEDAGOGICA.md). O índice 0 é a Fase 1.
+## As pastas têm nomes, não números: para reordenar a trilha, basta mexer aqui.
 const FASES: Array[String] = [
-	"res://fases/triagem/triagem.tscn",  # indice 0 -> Fase 1
-	"res://fases/ponte/ponte.tscn",  # indice 1 -> Fase 2 (tutorial: a ponte quebrada)
-	"res://fases/mural/mural.tscn",  # indice 2 -> Fase 3 (tutorial: o mural corrompido; diff e restore)
-	"res://fases/ecos/ecos.tscn",  # indice 3 -> Fase 4 (elevada: Ecos de Possibilidades, antiga Fase 2)
-	"res://fases/conflito/conflito.tscn",  # indice 4 -> Fase 5 (tutorial: Linhas Cruzadas, merge com conflito)
-	"res://fases/retorno/retorno.tscn",  # indice 5 -> Fase 6 (tutorial: Ponto de Retorno; revert, stash, reset)
+	"res://fases/triagem/triagem.tscn",    # Fase 1 (T): init, status, add, commit, log
+	"res://fases/mural/mural.tscn",        # Fase 2 (T): diff, restore, restore --staged
+	"res://fases/ponte/ponte.tscn",        # Fase 3 (T): branch, switch, merge (fast-forward)
+	"res://fases/ecos/ecos.tscn",          # Fase 4 (E): divergir e convergir (merge de três vias)
+	"res://fases/conflito/conflito.tscn",  # Fase 5 (T): merge com conflito, merge --abort
+	"res://fases/retorno/retorno.tscn",    # Fase 6 (T): revert, stash
+	"res://fases/reset/reset.tscn",        # Fase 7 (T): reset --soft/--hard, reflog
 ]
 
 ## Indice da fase atual dentro de FASES (0 = Fase 1).
@@ -58,6 +59,7 @@ func sincronizar_com_cena_atual() -> void:
 ## Recomeça a fase atual do zero (menu de pausa e tela de derrota): o Git, o inventário e o progresso
 ## voltam ao que eram ao entrar nela, e as notas lidas nesta tentativa voltam a aparecer não lidas.
 func reiniciar_fase_atual() -> void:
+	Telemetria.registrar("reinicio")
 	GameState.restaurar_checkpoint()
 	Diario.descartar_tentativa()
 	get_tree().paused = false

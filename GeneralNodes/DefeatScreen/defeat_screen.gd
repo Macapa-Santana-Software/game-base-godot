@@ -14,6 +14,7 @@ func _ready() -> void:
 	sair_button.pressed.connect(_on_sair_pressed)
 
 func mostrar() -> void:
+	Telemetria.registrar("morte")
 	show()
 	get_tree().paused = true
 

@@ -4,6 +4,7 @@ extends Node
 ## as notas, a HUD e a mensagem final sem promessa. Sai com código 1 se algo falhar.
 
 const CenaFase6 := preload("res://fases/retorno/retorno.tscn")
+const CenaFase7 := preload("res://fases/reset/reset.tscn")
 
 var _falhas: int = 0
 var _total: int = 0
@@ -29,14 +30,14 @@ func _ready() -> void:
 	Diario.restaurar(diario_antes)
 	Diario.persistir = persistia
 	GameState.resetar_repositorio()
-	print("[TESTE FASE 6 HISTÓRIA] %d verificações, %d falhas" % [_total, _falhas])
+	print("[TESTE FASES 6 e 7 HISTÓRIA] %d verificações, %d falhas" % [_total, _falhas])
 	get_tree().quit(1 if _falhas > 0 else 0)
 
 
 func _novo_terminal() -> TerminalCommandInterpreter:
 	var terminal := TerminalCommandInterpreter.new()
 	add_child(terminal)
-	terminal.configurar_comandos(["help", "status", "log", "add", "commit", "revert", "stash", "reset"])
+	terminal.configurar_comandos(["help", "status", "log", "add", "commit", "revert", "stash", "reset", "reflog"])
 	return terminal
 
 
@@ -61,7 +62,7 @@ func _testar() -> void:
 	print("— Cena, notas e Eidolon —")
 	for id in [&"f6_placa_estacao", &"f6_carta_revert", &"f6_ata_purga"]:
 		_ok(not NotasHistoria.obter(id).is_empty(), "a nota %s está no catálogo" % id)
-	_ok(fase.get_node_or_null("NotaPlaca") != null and fase.get_node_or_null("NotaCarta") != null and fase.get_node_or_null("NotaAta") != null, "as 3 notas estão na cena")
+	_ok(fase.get_node_or_null("NotaPlaca") != null and fase.get_node_or_null("NotaCarta") != null, "as notas da Ponte e do Corredor estão na Fase 6")
 	_ok(fase.eco != null and fase.eco.pontos.size() >= 3, "o eco do Eidolon está no corredor")
 	_ok(not fase.caixa_dialogo.visible, "o diálogo do Eidolon começa fechado")
 	# O eco foge do jogador
@@ -74,7 +75,7 @@ func _testar() -> void:
 	_ok(fugiu[0] and fase.eco.global_position.distance_to(antes) > 20.0, "o eco foge quando o jogador chega perto")
 	jogador.global_position = Vector2(40, 128)
 
-	print("— Jornada até o reset --hard —")
+	print("— Fase 6: revert e stash —")
 	var terminal := _novo_terminal()
 	terminal.execute_command("git log")
 	terminal.execute_command("git revert HEAD")
@@ -88,6 +89,19 @@ func _testar() -> void:
 	fase.notificar()
 	terminal.execute_command("git stash pop")
 	await _frames()
+	_ok(EstadoRetorno.etapa() == "concluido", "a Fase 6 termina no stash pop")
+	fase.queue_free()
+	terminal.queue_free()
+	await _frames()
+
+	print("— Fase 7: reset, Purga e reflog —")
+	GameState.resetar_repositorio()
+	fase = CenaFase7.instantiate()
+	add_child(fase)
+	await _frames(5)
+	terminal = _novo_terminal()
+	_ok(fase.get_node_or_null("NotaAta") != null, "a ata da Purga está na Fase 7")
+	_ok(not fase.eco.visible, "na Fase 7 o eco começa escondido (só aparece no fim)")
 	terminal.execute_command("git reset --soft HEAD~1")
 	await _frames()
 	terminal.execute_command("git commit -m \"planta\"")
@@ -100,11 +114,19 @@ func _testar() -> void:
 	var poeira: CPUParticles2D = experimento._poeira
 	_ok(poeira != null and poeira.emitting, "o experimento vira poeira")
 
+	_ok(EstadoRetorno.executar_purga(), "a Purga acontece")
+	fase.notificar()
+	await _frames()
+	terminal.execute_command("git reflog")
+	terminal.execute_command("git reset --hard HEAD@{1}")
+	await _frames(3)
+	_ok(EstadoRetorno.flag("reflog_ok"), "o reflog recupera o mapa")
+
 	print("— Commit fantasma no git log —")
 	var saida := terminal.execute_command("git log")
 	_ok(saida.contains("órfão") and saida.contains("RS4="), "o git log mostra o commit órfão com o autor codificado (E.)")
 	_ok(Marshalls.base64_to_utf8("RS4=") == "E.", "o autor decodifica para 'E.'")
-	_ok(saida.contains("Estrutura da ponte"), "o histórico normal continua no log")
+	_ok(saida.contains("Estrutura da câmara"), "o histórico normal continua no log")
 	var oneline := terminal.execute_command("git log --oneline")
 	_ok(oneline.contains("órfão"), "o log resumido também mostra o órfão")
 
@@ -127,4 +149,4 @@ func _testar() -> void:
 class VictoryScreenMensagem:
 	static func sem_promessa() -> bool:
 		var vitoria := preload("res://GeneralNodes/VictoryScreen/victory_screen.gd")
-		return vitoria.MENSAGEM_FIM.contains("Nenhuma branch") and not vitoria.MENSAGEM_FIM.to_lower().contains("obrigado") and vitoria.TITULO_FIM == "PONTO DE RETORNO"
+		return vitoria.MENSAGEM_FIM.contains("Nenhuma branch") and not vitoria.MENSAGEM_FIM.to_lower().contains("obrigado") and vitoria.TITULO_FIM == "A CÂMARA DO RESET"

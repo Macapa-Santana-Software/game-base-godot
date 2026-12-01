@@ -53,7 +53,9 @@ func _abrir(caminho: String) -> Node:
 
 func _testar() -> void:
 	var fases := FaseManager.FASES
-	_ok(fases.size() == 6, "a sequência tem 6 fases")
+	_ok(fases.size() == 7, "a sequência tem 7 fases")
+	_ok(fases[1].ends_with("mural.tscn") and fases[2].ends_with("ponte.tscn"), "trilha: o Mural vem antes da Ponte")
+	_ok(fases[6].ends_with("reset.tscn"), "trilha: a Câmara do Reset é a Fase 7")
 	for caminho in fases:
 		_ok(ResourceLoader.exists(caminho), "existe " + caminho)
 
@@ -67,7 +69,7 @@ func _testar() -> void:
 	FaseManager.current_level_index = 0
 	_ok(not FaseManager.concluir_fase_e_avancar(), "fora da sequência (cena de teste) não avança nada")
 
-	# cada fase 1 a 5 leva à seguinte, mesmo com o índice desalinhado (fase aberta direto)
+	# cada fase leva à seguinte, mesmo com o índice desalinhado (fase aberta direto)
 	for k in range(fases.size() - 1):
 		GameState.resetar_repositorio()
 		var cena := await _abrir(fases[k])
@@ -91,7 +93,7 @@ func _testar() -> void:
 	vitoria.mostrar()
 	await _frames()
 	_ok(FaseManager.current_level_index == fases.size() - 1, "a tela de vitória alinha o índice com a última fase")
-	_ok(vitoria.get_node("%TituloLabel").text == "PONTO DE RETORNO", "título da última fase")
+	_ok(vitoria.get_node("%TituloLabel").text == "A CÂMARA DO RESET", "título da última fase")
 	_ok("Nenhuma branch aponta" in vitoria.get_node("%MensagemLabel").text, "mensagem final, sem promessa de continuação")
 	_ok(not vitoria.get_node("%ProximaFaseButton").visible, "sem botão de próxima fase")
 	_ok(not vitoria.get_node("%ComandosLabel").visible, "sem resumo de comandos")
@@ -106,5 +108,7 @@ func _testar() -> void:
 	await _frames()
 	_ok(vitoria_3.get_node("%TituloLabel").text == "FASE 3 CONCLUÍDA", "Fase 3: título normal")
 	_ok(vitoria_3.get_node("%ProximaFaseButton").visible, "Fase 3: botão de próxima fase")
+	_ok(vitoria_3.get_node("%UsoLabel").visible and "branch" in vitoria_3.get_node("%UsoLabel").text,
+		"Fase 3: cartão 'no Git de verdade' da Ponte (pela cena, não pela posição)")
 	get_tree().paused = false
 	f3.queue_free()

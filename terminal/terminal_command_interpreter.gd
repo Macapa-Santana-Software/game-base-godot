@@ -16,7 +16,8 @@ var _todos_os_comandos: Dictionary = {
 	"restore": GitCommand_Restore,
 	"revert": GitCommand_Revert,
 	"reset": GitCommand_Reset,
-	"stash": GitCommand_Stash
+	"stash": GitCommand_Stash,
+	"reflog": GitCommand_Reflog
 }
 
 # Comandos reais do Git que ainda não foram implementados no jogo

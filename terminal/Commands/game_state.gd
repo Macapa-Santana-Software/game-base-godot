@@ -701,10 +701,15 @@ func _registrar_reflog(acao: String, de: String, para: String, detalhe: String =
 		"detalhe": detalhe,
 	})
 
-# Referência -> id de commit: "HEAD", "HEAD~N" ("HEAD^" = HEAD~1), nome de branch ou id.
-# Devolve "" se não existir (ou se o histórico não tem N pais).
+# Referência -> id de commit: "HEAD", "HEAD~N" ("HEAD^" = HEAD~1), "HEAD@{N}" (N movimentos atrás no
+# reflog), nome de branch ou id. Devolve "" se não existir (ou se o histórico não tem N pais).
 func resolver_referencia(ref: String) -> String:
 	var texto := ref.strip_edges()
+	if texto.begins_with("HEAD@{") and texto.ends_with("}"):
+		var n_texto := texto.substr(6, texto.length() - 7)
+		if not n_texto.is_valid_int() or int(n_texto) < 0 or int(n_texto) >= reflog.size():
+			return ""
+		return str(reflog[reflog.size() - 1 - int(n_texto)]["para"])
 	var base := texto
 	var passos := 0
 	var til := texto.find("~")

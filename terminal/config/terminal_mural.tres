@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_config")
 titulo = "TERMINAL GIT :: O MURAL CORROMPIDO"
-mensagem_boas_vindas = "SISTEMA CENTRAL DE TERMINAL - FASE 3\nA IA vai te orientar por aqui. Em dúvida, digite 'git help'."
+mensagem_boas_vindas = "SISTEMA CENTRAL DE TERMINAL - FASE 2\nA IA vai te orientar por aqui. Em dúvida, digite 'git help'."
 prompt = "dev@mural:~$"
 cor_prompt = Color(0.24, 1, 0.61, 1)
 texto_do_campo = "Digite um comando Git..."

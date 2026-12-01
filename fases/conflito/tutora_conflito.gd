@@ -105,7 +105,7 @@ func _on_terminal_aberto() -> void:
 	var linhas: Array = []
 	if _primeira_vez("terminal"):
 		linhas.append(INTRO)
-		linhas.append("Na Fase 2 você viu um %s dar certo. Hoje ele vai dar errado, de propósito: um %s não é um defeito, é o Git pedindo que VOCÊ decida." % [_cmd("git merge"), _conceito("conflito")])
+		linhas.append("Na Ponte e nos Ecos você viu o %s dar certo. Hoje ele vai dar errado, de propósito: um %s não é um defeito, é o Git pedindo que VOCÊ decida." % [_cmd("git merge"), _conceito("conflito")])
 		_falar(linhas)
 		_falar([RoteiroConflito.ABERTURA_EIDOLON], PREFIXO_EIDOLON)
 		linhas = []

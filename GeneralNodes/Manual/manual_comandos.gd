@@ -125,4 +125,13 @@ const ENTRADAS := {
 		"resultado": "A pasta fica limpa (git status sem pendências). Depois do pop, o trabalho volta como estava.",
 		"jogo": "A prateleira do Corredor acende enquanto o trabalho está guardado.",
 	},
+	"reflog": {
+		"titulo": "git reflog",
+		"sintaxe": ["git reflog", "git reset --hard HEAD@{1}"],
+		"faz": "Lista, do mais recente ao mais antigo, cada lugar por onde o HEAD passou (commits, resets, switches, merges). Cada linha tem um nome: HEAD@{0} é agora, HEAD@{1} é o passo anterior, e assim por diante.",
+		"serve": "Recuperar o que parecia perdido: um commit que um reset --hard deixou para trás continua no reflog. Com o id (ou HEAD@{n}) você volta até ele.",
+		"exemplo": ["git reflog", "git reset --hard HEAD@{1}"],
+		"resultado": "Você vê o id do commit de antes do erro. Um reset --hard para ele traz tudo de volta.",
+		"jogo": "Os marcos que viraram fantasma na linha do tempo ainda aparecem no reflog: nada que foi registrado precisa se perder.",
+	},
 }
