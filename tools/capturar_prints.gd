@@ -98,7 +98,7 @@ func _menu() -> void:
 
 
 func _fase_1() -> void:
-	var fase := await _abrir("res://fases/fase_1/fase_1.tscn")
+	var fase := await _abrir("res://fases/triagem/triagem.tscn")
 	_sem_dialogos(fase)
 	await _jogador(Vector2(520, 250))
 	await _foto("01-fase1-galeria")  # com a HUD completa (de propósito)
@@ -120,7 +120,7 @@ func _fase_1() -> void:
 
 
 func _fase_2() -> void:
-	var fase := await _abrir("res://fases/fase_2/fase_2.tscn")
+	var fase := await _abrir("res://fases/ponte/ponte.tscn")
 	await _jogador(Vector2(335, 128))
 	await _cenario_limpo()
 	await _foto("04-fase2-ponte-quebrada")
@@ -141,7 +141,7 @@ func _fase_2() -> void:
 
 
 func _fase_3() -> void:
-	await _abrir("res://fases/fase_3/fase_3.tscn")
+	await _abrir("res://fases/mural/mural.tscn")
 	var modelo: ModeloMural = ModeloMural.ativo()
 	await _jogador(Vector2(190, 140))
 	await _cenario_limpo()
@@ -154,7 +154,7 @@ func _fase_3() -> void:
 
 
 func _fase_4() -> void:
-	var fase := await _abrir("res://fases/fase_4/fase_4.tscn")
+	var fase := await _abrir("res://fases/ecos/ecos.tscn")
 	await _esperar(0.8)
 	var caixa := fase.get_node("DialogoEidolon/CaixaDialogo")
 	if caixa.visible:
@@ -192,7 +192,7 @@ func _fase_4() -> void:
 
 
 func _fase_5() -> void:
-	var fase := await _abrir("res://fases/fase_5/fase_5.tscn")
+	var fase := await _abrir("res://fases/conflito/conflito.tscn")
 	await _jogador(Vector2(300, 128))
 	var modelo: ModeloConflito = fase.modelo
 	modelo.texto_status()
@@ -213,7 +213,7 @@ func _fase_5() -> void:
 
 
 func _fase_6() -> void:
-	await _abrir("res://fases/fase_6/fase_6.tscn")
+	await _abrir("res://fases/retorno/retorno.tscn")
 	await _jogador(Vector2(340, 150))
 	await _cenario_limpo()
 	await _foto("13-fase6-ponte")
@@ -223,7 +223,7 @@ func _fase_6() -> void:
 
 
 func _notas_e_pausa() -> void:
-	await _abrir("res://fases/fase_3/fase_3.tscn")
+	await _abrir("res://fases/mural/mural.tscn")
 	await _jogador(Vector2(190, 140), 0.6)
 	for id in [&"f1_placa_triagem", &"f2_placa_conselho", &"f3_placa_escribas", &"f3_ata_corrupcao", &"f5_ata_unificacao", &"f6_carta_revert", &"frag_m1"]:
 		Diario.ler(id)

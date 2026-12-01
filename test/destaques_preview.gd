@@ -4,8 +4,8 @@ extends Node2D
 ## Só para conferir o destaque visual; não faz parte do jogo.
 
 const INTERVALO := 4.0
-const AREA_VIDA := "res://fases/fase_4/areas/area_3_vida.tscn"
-const AREA_MAIN := "res://fases/fase_4/areas/area_3_main.tscn"
+const AREA_VIDA := "res://fases/ecos/areas/area_3_vida.tscn"
+const AREA_MAIN := "res://fases/ecos/areas/area_3_main.tscn"
 const DESLOCAMENTO_MAIN := Vector2(2000, 0)
 
 var _alvos: Array[Vector2] = []

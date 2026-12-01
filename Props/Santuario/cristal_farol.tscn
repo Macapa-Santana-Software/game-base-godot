@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Props/Santuario/cristal_farol.gd" id="1_scr"]
 [ext_resource type="Texture2D" path="res://Props/Sprites/Santuario/cristal_farol.png" id="2_tex"]
-[ext_resource type="Texture2D" path="res://fases/fase_1/fundo/luz_128.png" id="3_luz"]
+[ext_resource type="Texture2D" path="res://fases/triagem/fundo/luz_128.png" id="3_luz"]
 
 [sub_resource type="Animation" id="Anim_ciano"]
 resource_name = "brilhar_ciano"

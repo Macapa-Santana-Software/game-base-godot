@@ -1,6 +1,6 @@
 # Fase 4 — "Ecos de Possibilidades": estrutura (Partes 1, 2 e 3)
 
-Cena: `res://fases/fase_4/fase_4.tscn`. Independente das fases anteriores; recebe o repositório Git delas. (Antes chamada Fase 2; renomeada para Fase 4.)
+Cena: `res://fases/ecos/ecos.tscn`. Independente das fases anteriores; recebe o repositório Git delas. (Antes chamada Fase 2; renomeada para Fase 4.)
 
 ## Repositório Git (`GameState`)
 
@@ -105,7 +105,7 @@ tracejada na sua faixa, enquanto o HEAD segue em main.
 
 `ConfiguracaoTerminal` (Resource): título, boas-vindas, prompt, comandos, mensagem de comando bloqueado.
 O `TerminalUI` tem `@export var config`; sem ela usa `padrao_fase_1()` (comportamento original, a cena
-da Fase 1 não muda). Fase 4: `res://terminal/config/terminal_fase_4.tres`.
+da Fase 1 não muda). Fase 4: `res://terminal/config/terminal_ecos.tres`.
 
 Comandos (classes finas sobre o GameState): `init, add, commit, status, help` (Fase 1) +
 `log [--oneline]`, `branch [<nome>]`, `switch <branch>`, `merge <branch>`.
@@ -166,7 +166,7 @@ Só valem sem Ctrl/Alt/Shift/Meta e com o nó habilitado. Evite teclas de funç�
 reserva (F9 pausava o jogo embutido). N e B não constam no Input Map. Desligar: desmarcar `habilitado`
 ou apagar o nó. Ao rodar a fase isolada, e só se não houver nenhum commit, cria um repositório simulado.
 
-## Painéis laterais (objetivos e conceitos) — `res://fases/fase_4/interface/`
+## Painéis laterais (objetivos e conceitos) — `res://fases/ecos/interface/`
 
 Dois painéis independentes, no mesmo estilo do Manual da Fase 1 (tema `tema_santuario.tres`, aba +
 tecla, recolhíveis, sem pausar o jogo, só leitura). A Fase 1 não foi alterada.
@@ -195,7 +195,7 @@ tecla, recolhíveis, sem pausar o jogo, só leitura). A Fase 1 não foi alterada
   no eco, um feixe de luz; o sprite flutua levemente. Só visual. Ecos usam arte própria maior
   (`eco_main_destaque.png`, `eco_vida_destaque.png`). Eles somem com o prop quando recolhidos; o fragmento
   lido esmaece junto com o prop.
-- **Teste de progressão** (`test/fase_4_progressao_test.tscn`): percorre a jornada pelas operações reais do
+- **Teste de progressão** (`test/ecos_progressao_test.tscn`): percorre a jornada pelas operações reais do
   GameState (log, branch, switch, coleta, add, commit, merge) e confere flags, comandos liberados, zonas e
   portas. Grava o resultado em `%TEMP%/fase4_progressao_teste.txt`. Pré-visualização dos destaques:
   `test/destaques_preview.tscn`.
@@ -206,7 +206,7 @@ Consciência fragmentada de um arquivista Codex que vive no Atlas (entidade dist
 nenhuma relação é confirmada). Arco em 5 etapas (`EidolonEstado.ETAPA_*`): certeza (Área 1) →
 desconforto → dúvida → conflito → reinterpretação parcial. As etapas só avançam.
 
-| Arquivo (`fases/fase_4/eidolon/`) | Papel |
+| Arquivo (`fases/ecos/eidolon/`) | Papel |
 |---|---|
 | `roteiro_eidolon_fase_4.gd` | **todo o texto**, num só lugar; cada fala tem canal, prioridade, única?, nota técnica e versão de balão |
 | `eidolon_estado.gd` | estado persistido (namespace `eidolon_fase_4` em `GameState.progresso_tutoria`) |
@@ -277,7 +277,7 @@ passa de Desconforto a Dúvida. Nenhuma fala conclui que integrar é a solução
   marca "lida" vale por tentativa (voltam a brilhar ao morrer, definitivas ao concluir a fase). O brilho da cena (`Frag_*_Brilho`)
   apaga ao ler (propriedade `visual` da nota, com `desenhar_icone = false`). O Eidolon escuta `Diario.nota_lida`: a leitura vira
   evidência e, para as que têm fala no roteiro, gera uma reação curta depois que a tela da nota fecha (balão com cooldown: se
-  Eidolon falou há pouco, fica em silêncio). Teste: `test/fase_4_notas_test.tscn`. Os ecos
+  Eidolon falou há pouco, fica em silêncio). Teste: `test/ecos_notas_test.tscn`. Os ecos
   principais (`eco_main`, `eco_vida`) também geram reação (prioridade 3).
 - **Reflexão pelo Atlas:** `AtlasUI.no_inspecionado(no)` (só quando o JOGADOR escolhe um nó; abrir o Atlas
   não conta). Inspecionar a memória da vida faz Eidolon comentar, ao fechar o Atlas, de onde ela nasceu (dados
@@ -342,11 +342,11 @@ por texto ambíguo. **Etapa 2 (feita):** dicas graduais (acima). **Etapa 3 (feit
 
 Textos revisados (`ConfiguracaoTerminal`, `AtlasUI._texto_da_dica`, `RegistroFinalFase4` e as zonas da cena): estão
 coerentes com o roteiro e com os dados reais do repositório; não há mais texto provisório. Teste do Eidolon, da HUD e do
-reinício: `test/fase_4_eidolon_test.tscn`.
+reinício: `test/ecos_eidolon_test.tscn`.
 
 ## Acabamento visual das Áreas 1, 2 e 5 (realidade neutra)
 
-Só visual: colisões, lógica, textos e nomes de nós não mudaram. A arte nova fica em `fases/fase_4/arte/neutra/`
+Só visual: colisões, lógica, textos e nomes de nós não mudaram. A arte nova fica em `fases/ecos/arte/neutra/`
 (`props/`, `decor/`, `tiles/`) e é gerada por `tools/gen_arte_fase4_areas125.py`; `tools/aplicar_visual_fase4_areas125.py`
 a aplica nas cenas (parte do `HEAD` e recusa reaplicar se o acabamento já estiver commitado).
 

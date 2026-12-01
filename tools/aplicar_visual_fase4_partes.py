@@ -5,8 +5,8 @@ Rodar na raiz do projeto, depois de tools/gen_arte_fase4_partes.py:  python tool
 import os, re, random, subprocess
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-AREAS = 'fases/fase_4/areas/'
-ARTE = 'res://fases/fase_4/arte/'
+AREAS = 'fases/ecos/areas/'
+ARTE = 'res://fases/ecos/arte/'
 
 
 class Cena:
@@ -143,7 +143,7 @@ class Cena:
         self.no(nome, 'TextureRect', pai, p)
 
     def brilho(self, nome, cena_glow, x, y, escala=0.6, alfa=1.0, intensidade=0.3, vel=1.2):
-        s = self.script('res://fases/fase_4/componentes/brilho_ambiente.gd')
+        s = self.script('res://fases/ecos/componentes/brilho_ambiente.gd')
         self.no(nome, 'Sprite2D', 'Iluminacao', {
             'material': self.material_aditivo(), 'position': 'Vector2(%g, %g)' % (x, y), 'scale': 'Vector2(%g, %g)' % (escala, escala),
             'texture': cena_glow, 'modulate': 'Color(1, 1, 1, %g)' % alfa, 'script': s, 'intensidade': intensidade,
@@ -230,7 +230,7 @@ def posicoes_objetos(c, pais=('Objetos', 'Interacoes'), raio=26, raio_fissura=60
 def destacar(c, prop, tipo, cor):
     """Anexa o DestaqueColetavel (halo/feixe/faiscas) a um prop coletavel. So visual."""
     c.no('Destaque', 'Node2D', 'Objetos/' + prop, {
-        'script': c.script('res://fases/fase_4/componentes/destaque_coletavel.gd'), 'tipo': tipo, 'cor': cor})
+        'script': c.script('res://fases/ecos/componentes/destaque_coletavel.gd'), 'tipo': tipo, 'cor': cor})
 
 
 def area_3_main():

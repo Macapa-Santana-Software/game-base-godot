@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://Props/Sprites/Santuario/altar_atrio.png" id="1_tex"]
-[ext_resource type="Texture2D" path="res://fases/fase_1/fundo/luz_128.png" id="2_luz"]
+[ext_resource type="Texture2D" path="res://fases/triagem/fundo/luz_128.png" id="2_luz"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(48, 12)

@@ -27,7 +27,7 @@ func _ready() -> void:
 	_ok(AbaHud.alfa_da_aba(false, false, true, false) < 1.0, "com aviso pendente a aba continua translúcida")
 
 	GameState.resetar_repositorio()
-	var fase := (load("res://fases/fase_2/fase_2.tscn") as PackedScene).instantiate()
+	var fase := (load("res://fases/ponte/ponte.tscn") as PackedScene).instantiate()
 	add_child(fase)
 	await _frames()
 	var tutora: TutoraFase1

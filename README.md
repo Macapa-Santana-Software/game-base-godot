@@ -138,7 +138,7 @@ Cada fase tem teste automatizado em `test/`, que sai com código 1 se algo falha
 
 ```
 godot --headless --path . res://test/fluxo_fases_test.tscn
-godot --headless --path . res://test/fase_5_historia_test.tscn
+godot --headless --path . res://test/conflito_historia_test.tscn
 ```
 
 A lista completa e o que cada teste cobre está em [`docs/PLANO_DAS_FASES.md`](docs/PLANO_DAS_FASES.md) (seção 10).

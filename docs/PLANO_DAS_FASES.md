@@ -67,12 +67,12 @@ Ordem em `FaseManager.FASES` (índice 0 a 5):
 
 | # | Pasta | Nome | Tipo | Comandos que a fase introduz |
 |---|---|---|---|---|
-| 1 | `fases/fase_1/` | (Fase 1) | T | `init`, `add`, `commit`, `status` |
-| 2 | `fases/fase_2/` | A Ponte Quebrada | T | `log`, `branch`, `switch`, `merge` |
-| 3 | `fases/fase_3/` | O Mural Corrompido | T | `diff`, `restore`, `restore --staged` |
-| 4 | `fases/fase_4/` | Ecos de Possibilidades | **E** | (reaplica 1 e 2 num problema maior) |
-| 5 | `fases/fase_5/` | Linhas Cruzadas | T | merge com conflito, `merge --abort` |
-| 6 | `fases/fase_6/` | Ponto de Retorno | T | `revert`, `stash`, `reset` |
+| 1 | `fases/triagem/` | (Fase 1) | T | `init`, `add`, `commit`, `status` |
+| 2 | `fases/ponte/` | A Ponte Quebrada | T | `log`, `branch`, `switch`, `merge` |
+| 3 | `fases/mural/` | O Mural Corrompido | T | `diff`, `restore`, `restore --staged` |
+| 4 | `fases/ecos/` | Ecos de Possibilidades | **E** | (reaplica 1 e 2 num problema maior) |
+| 5 | `fases/conflito/` | Linhas Cruzadas | T | merge com conflito, `merge --abort` |
+| 6 | `fases/retorno/` | Ponto de Retorno | T | `revert`, `stash`, `reset` |
 
 **Saída e entrada.** Cada portal leva à fase seguinte pelo **mesmo caminho**: o botão "próxima fase" da tela de vitória
 chama `FaseManager.concluir_fase_e_avancar()`, que limpa o estado temporário (`GameState.reset_fase()`, o repositório é
@@ -87,9 +87,9 @@ acrescentá-las ao fim de `FASES` (ver seção 10).
 
 | Fase | Mecânica | História | Arte (identidade) | HUD padrão | Testes |
 |---|---|---|---|---|---|
-| 1 | ✔ | ✔ (notas) | ✔ santuário ciano/violeta | ✔ | `fase_1_polimento_test` |
+| 1 | ✔ | ✔ (notas) | ✔ santuário ciano/violeta | ✔ | `triagem_polimento_test` |
 | 2 | ✔ | ✔ | ✔ cânion de brasa | ✔ | (coberta por `fluxo_fases_test`) |
-| 3 | ✔ | ✔ | ✔ pedra clara e ouro | ✔ | `fase_3_mecanica_test` |
+| 3 | ✔ | ✔ | ✔ pedra clara e ouro | ✔ | `mural_mecanica_test` |
 | 4 | ✔ (elevada) | ✔ (Eidolon, fragmentos = notas) | ✔ violeta x verde | ✔ (Objetivos e Conceitos) | `fase_4_progressao`, `_notas`, `_eidolon` |
 | 5 | ✔ | ✔ (abalo do Eidolon, escolha permanente) | ✔ grafite neutro | ✔ | `fase_5_gamestate`, `fase_5_historia` |
 | 6 | ✔ | ✔ (eco do Eidolon, fantasma no log) | ✔ concreto e sinalização | ✔ | `fase_6_fluxo`, `fase_6_historia` |
@@ -134,7 +134,7 @@ portal de saída. O portal só abre quando **todos** os arquivos estão versiona
 seguidas) e passa de uma pista conceitual para a resposta direta; depois do primeiro ciclo `add` → `commit` ela retira o
 apoio.
 
-**Técnico.** `fases/fase_1/`, `Dialogo/Fase1/` (`TutoraFase1` é a base de todas as outras tutoras), Manual do Sistema.
+**Técnico.** `fases/triagem/`, `Dialogo/Fase1/` (`TutoraFase1` é a base de todas as outras tutoras), Manual do Sistema.
 
 **História possível.** Dar nome ao colapso (o que aconteceu com o sistema central?) e plantar a primeira pista do arco
 maior (seção 6): a IA "não lembra" por que tudo caiu.
@@ -155,7 +155,7 @@ segura e só depois trazê-la para o mundo principal.
 estados lidos do repositório: **quebrada**, **fantasma** (consertada na branch, mas a `main` ainda não a tem: não dá para
 atravessar) e **sólida** (merge feito: a passagem abre para sempre). O `git log` mostra um commit passado ("Ponte intacta").
 
-**Técnico.** `fases/fase_2/` (`EstadoPonte`, `PonteTutorial`, `TutoraPonte`, painel de objetivos). Visual "Cânion de brasa": ver `docs/DESIGN_FASES.md`.
+**Técnico.** `fases/ponte/` (`EstadoPonte`, `PonteTutorial`, `TutoraPonte`, painel de objetivos). Visual "Cânion de brasa": ver `docs/DESIGN_FASES.md`.
 
 **História possível.** Quem quebrou a ponte? Ligar ao arco: um commit antigo da ponte aparece no `log` com um autor que o
 jogador não reconhece.
@@ -185,7 +185,7 @@ de várias runas por "ruído". Uma mudança, porém, é boa: foi o próprio joga
 **Visual.** Runas coloridas (moldura = versão do commit, miolo = versão atual, xadrez magenta = ruído), contorno laranja
 (Oficina) ou azul (Palco), brilho no `diff`.
 
-**Técnico.** `fases/fase_3/`: `ModeloMural` guarda base/índice/atual de cada runa em `progresso_tutoria` (o `GameState`
+**Técnico.** `fases/mural/`: `ModeloMural` guarda base/índice/atual de cada runa em `progresso_tutoria` (o `GameState`
 ainda não guarda conteúdo). `RunaMural`, `PortaMural`, `AltarReescrita`, `TutoraMural`.
 
 **História (implementada).** A IA explica o ruído ("o que sobra de trabalho que ninguém registrou") e hesita ("Eu sei disso. Não sei como sei"); a mudança
@@ -193,9 +193,9 @@ boa do mar é de **alguém**; ao fechar a zona 2 a assinatura **W-3** reaparece 
 original ("Registrar não é prender. É lembrar."), e a IA diz "Alguém esteve aqui antes de você, Walker. E fez a coisa certa." Três notas
 (placa dos Escribas, ata do Conselho, folha solta do mar). Texto das notas em `NotasHistoria`.
 
-**Teste.** `test/fase_3_mecanica_test.tscn` (fluxo, armadilha e Altares, história, reinício pelo menu).
+**Teste.** `test/mural_mecanica_test.tscn` (fluxo, armadilha e Altares, história, reinício pelo menu).
 
-**Visual.** "Pedra clara e ouro" (arte em PNG gerada por `tools/gerar_arte_fase_3.gd`); ver `docs/DESIGN_FASES.md`.
+**Visual.** "Pedra clara e ouro" (arte em PNG gerada por `tools/gerar_arte_mural.gd`); ver `docs/DESIGN_FASES.md`.
 
 **História possível.** Quem é a Corrupção? Ligar ao "ruído" que reaparece na Fase 6 (o commit fantasma ilegível).
 
@@ -222,8 +222,8 @@ ligam as duas. O jogador cria a branch, troca de realidade, coleta um eco em cad
 mostra o grafo real (commit = nó, merge = nó com dois fios). Depois do merge, o mundo mostra as duas realidades
 **coexistindo**. O registro final exige que o jogador **inspecione o commit de merge** no Atlas.
 
-**Técnico.** `fases/fase_4/` e `docs/FASE_4_ESTRUTURA.md` (documento detalhado: camadas, flags, Eidolon, dicas graduais,
-calibragem). Teste: `test/fase_4_progressao_test.tscn`.
+**Técnico.** `fases/ecos/` e `docs/FASE_4_ESTRUTURA.md` (documento detalhado: camadas, flags, Eidolon, dicas graduais,
+calibragem). Teste: `test/ecos_progressao_test.tscn`.
 
 **História possível.** O commit fantasma da Fase 6 pode ser **um registro do Eidolon**: a lacuna de memória dele. A porta de
 vidro (Fase 4) é o lugar onde isso volta.
@@ -249,14 +249,14 @@ marcadores) e o `commit` fecha o merge. Dá para reescolher antes do `add` e par
 
 **Estados** do `ModeloConflito`: `pre → conflito → resolvido → preparado → concluido`.
 
-**Técnico.** `fases/fase_5/`: `ModeloConflito`, `RunaConflito`, `PedestalEscolha`, `TutoraConflito`. O commit final é gravado
-também no `GameState`. Teste: `test/fase_5_gamestate_test.tscn` (a Parte 2 joga a fase pelo terminal).
+**Técnico.** `fases/conflito/`: `ModeloConflito`, `RunaConflito`, `PedestalEscolha`, `TutoraConflito`. O commit final é gravado
+também no `GameState`. Teste: `test/conflito_gamestate_test.tscn` (a Parte 2 joga a fase pelo terminal).
 
 **História (implementada).** O Eidolon acompanha o jogador pela voz (cor ciano, `[EIDOLON]`) e defende que uma versão deve prevalecer; a IA paralisa diante
 de "conflito"; cada escolha (minha/deles/ambas) tem uma reação; ao fechar o merge vem o **abalo do Eidolon**, um diálogo obrigatório que espera o terminal
-fechar. Três notas (placa, carta de "E.", ata do Conselho). Roteiro em `fases/fase_5/roteiro_conflito.gd`. A escolha fica em
+fechar. Três notas (placa, carta de "E.", ata do Conselho). Roteiro em `fases/conflito/roteiro_conflito.gd`. A escolha fica em
 `GameState.escolhas_historia` (chave `GameState.ESCOLHA_CONFLITO`), que sobrevive a `reset_fase()`, para as Fases 6, 7 e 8 usarem.
-**Visual (implementado):** "Grafite neutro" (arte em PNG gerada por `tools/gerar_arte_fase_5.gd`); a parede racha com luz verde-água na escolha "ambas". Ver `docs/DESIGN_FASES.md`.
+**Visual (implementado):** "Grafite neutro" (arte em PNG gerada por `tools/gerar_arte_conflito.gd`); a parede racha com luz verde-água na escolha "ambas". Ver `docs/DESIGN_FASES.md`.
 
 **Ideias.** Cada escolha abrir um caminho diferente até o portal; um segundo conflito opcional, mais difícil; a parede
 rachar conforme o conflito é resolvido.
@@ -290,16 +290,16 @@ depois". A fase **não fecha** a história.
 um `revert` faz nascer um nó ciano; uma **prateleira** mostra o stash; os arquivos da câmara mudam de aspecto conforme estão no
 histórico, na caixa, soltos ou destruídos. O **commit fantasma ilegível** aparece em magenta.
 
-**Técnico.** `fases/fase_6/`: `EstadoRetorno` (fatos + progresso + montagem das situações), `FaixaTempo`/`LinhaDoTempo`,
+**Técnico.** `fases/retorno/`: `EstadoRetorno` (fatos + progresso + montagem das situações), `FaixaTempo`/`LinhaDoTempo`,
 `PonteRetorno`, `ObjetoRetorno`, `InteracaoRetorno` (alavanca e altar), `PrateleiraStash`, `TutoraRetorno`. Usa `GameState`
 (`reverter`, `resetar_para`, `guardar_stash`, `aplicar_stash`). Ao entrar, a fase **zera o repositório** se ainda não foi montada
-(cada tutorial é independente). Teste: `test/fase_6_fluxo_test.tscn`; captura visual: `test/fase_6_captura.tscn`.
+(cada tutorial é independente). Teste: `test/retorno_fluxo_test.tscn`; captura visual: `test/retorno_captura.tscn`.
 
 **História (implementada).** A IA comenta o `revert` ("o jeito honesto"), o `stash` ("adiar não é abandonar") e, ao ver o arquivo virar **poeira** no `reset --hard`, diz
 "Sentiu isso? É assim que eles faziam." e "Desculpa. Eu não sei por que disse isso." (a Purga). O **Eidolon** é só um **eco** ciano que foge do jogador no corredor
 e, no fim, aparece e diz "Esse hash... eu o conheço." (diálogo). O **commit fantasma** aparece no `git log` como **órfão**, com o autor `RS4=` (base64 de "E.").
 A IA lembra, em uma frase, a escolha do conflito da Fase 5. Três notas. A tela final não promete continuação: "Um registro ficou para trás. Nenhuma branch aponta para ele."
-Roteiro: `tutora_retorno.gd`, `eco_eidolon.gd`. Teste: `test/fase_6_historia_test.tscn`. **Visual:** "Concreto brutalista com sinalização" (ver `docs/DESIGN_FASES.md`).
+Roteiro: `tutora_retorno.gd`, `eco_eidolon.gd`. Teste: `test/retorno_historia_test.tscn`. **Visual:** "Concreto brutalista com sinalização" (ver `docs/DESIGN_FASES.md`).
 
 **Ideias.** Um **segundo fantasma** legível só depois de `reflog` (Fase 7); a linha do tempo clicável (viajar até um commit).
 
@@ -381,7 +381,7 @@ das fases 1 a 6 (hoje há testes para 4, 5, 6 e o fluxo entre fases).
 
 ## 9. Decisões em aberto
 
-- [x] Fase 3: teste automatizado criado (`test/fase_3_mecanica_test.tscn`).
+- [x] Fase 3: teste automatizado criado (`test/mural_mecanica_test.tscn`).
 - [x] Fase 5: o abalo do Eidolon foi escrito (diálogo obrigatório; ver `roteiro_conflito.gd`).
 - [x] Fase 6: o fantasma ilegível é de **E.** (autor `RS4=`, base64); o Eidolon o reconhece ("Esse hash... eu o conheço"). A Fase 7 o decifra.
 - [ ] Fases 7 e 8 (decisões D1 a D9, com padrão recomendado, em `PLANO_FASES_7_8.md` §2): nomes, Fase 8 separada, `rebase`, chefe, Walkers, tom do Final B, onde fica a Chave de Arquivista, tempo da luta.
@@ -399,25 +399,25 @@ Rode a cena no editor (F6) ou em modo headless; cada teste sai com código 1 se 
 
 | Teste | O que cobre |
 |---|---|
-| `test/fase_1_polimento_test.tscn` | Fase 1: recomeço do zero, corações, notas, controles e menu inicial (25) |
-| `test/fase_3_mecanica_test.tscn` | Fase 3: fluxo, armadilha e Altares, história, reinício pelo menu (27) |
-| `test/fase_4_progressao_test.tscn` | Jornada da Fase 4 pelas operações reais do `GameState` (48 verificações) |
-| `test/fase_4_notas_test.tscn` | Fase 4: os fragmentos como notas (Diário, brilho, reação do Eidolon, reinício) (26) |
-| `test/fase_4_eidolon_test.tscn` | Fase 4: estado do Eidolon, despertar, diálogo que espera o terminal, HUD e reinício (14) |
-| `test/fase_5_gamestate_test.tscn` | Novas capacidades do `GameState` + a Fase 5 inteira pelo terminal (62 verificações) |
-| `test/fase_5_historia_test.tscn` | Fase 5: escolha permanente, abalo do Eidolon, vozes, notas e a parede (28) |
-| `test/fase_6_fluxo_test.tscn` | A Fase 6 inteira pelo terminal, com os erros típicos (44 verificações) |
-| `test/fase_6_historia_test.tscn` | Fase 6: escolha atravessa a montagem, fantasma no log, poeira, Eidolon e notas (24) |
+| `test/triagem_polimento_test.tscn` | Fase 1: recomeço do zero, corações, notas, controles e menu inicial (25) |
+| `test/mural_mecanica_test.tscn` | Fase 3: fluxo, armadilha e Altares, história, reinício pelo menu (27) |
+| `test/ecos_progressao_test.tscn` | Jornada da Fase 4 pelas operações reais do `GameState` (48 verificações) |
+| `test/ecos_notas_test.tscn` | Fase 4: os fragmentos como notas (Diário, brilho, reação do Eidolon, reinício) (26) |
+| `test/ecos_eidolon_test.tscn` | Fase 4: estado do Eidolon, despertar, diálogo que espera o terminal, HUD e reinício (14) |
+| `test/conflito_gamestate_test.tscn` | Novas capacidades do `GameState` + a Fase 5 inteira pelo terminal (62 verificações) |
+| `test/conflito_historia_test.tscn` | Fase 5: escolha permanente, abalo do Eidolon, vozes, notas e a parede (28) |
+| `test/retorno_fluxo_test.tscn` | A Fase 6 inteira pelo terminal, com os erros típicos (44 verificações) |
+| `test/retorno_historia_test.tscn` | Fase 6: escolha atravessa a montagem, fantasma no log, poeira, Eidolon e notas (24) |
 | `test/nota_diario_test.tscn` | Notas, Diário e marca por tentativa (34) |
 | `test/hud_abas_test.tscn` | HUD recolhível: transparência das abas e quadro da IA (12) |
 | `test/fluxo_fases_test.tscn` | Saída/entrada entre as 6 fases e o fim de jogo (48 verificações) |
 | `test/game_state_sinais_test.tscn` | Sinais do `GameState` (manual: lê-se o Output) |
-| `test/fase_6_captura.tscn` | Gera PNGs da Fase 6 (precisa de janela) |
+| `test/retorno_captura.tscn` | Gera PNGs da Fase 6 (precisa de janela) |
 
 ### Checklist para uma fase nova
 
 1. Criar `fases/fase_N/` com a cena, o script da fase e (para tutorial) uma tutora (`extends TutoraFase1`) e um painel de
-   objetivos (a HUD das fases segue o padrão da Fase 1: quadro da IA recolhível, sem painel de objetivos). Copiar o padrão de `fases/fase_5/` (sala única) ou `fases/fase_3/` (zonas).
+   objetivos (a HUD das fases segue o padrão da Fase 1: quadro da IA recolhível, sem painel de objetivos). Copiar o padrão de `fases/conflito/` (sala única) ou `fases/mural/` (zonas).
 2. Se precisar de um comando novo: classe em `terminal/Commands/`, registro em `terminal_command_interpreter.gd`, entradas em
    `git_command_help.gd` e `manual_comandos.gd`, e um `terminal/config/terminal_fase_N.tres`.
 3. Acrescentar a cena ao **fim** de `FaseManager.FASES` e um resumo em `RESUMOS` (`victory_screen.gd`).
