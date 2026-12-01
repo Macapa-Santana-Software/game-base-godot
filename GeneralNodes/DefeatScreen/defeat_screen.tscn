@@ -4,6 +4,7 @@
 
 [node name="DefeatScreen" type="CanvasLayer"]
 process_mode = 3
+layer = 50
 script = ExtResource("1_defeat_script")
 
 [node name="Control" type="Control" parent="."]

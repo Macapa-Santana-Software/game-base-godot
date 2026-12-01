@@ -82,7 +82,7 @@ func _rodar() -> void:
 	_check("flag log_consultado", _flag(ProgressoFase4.LOG_CONSULTADO))
 	_check("A1: porta abre depois do git log", a1.aberta)
 	_check("comando branch liberado", GameState.comando_liberado("branch"))
-	_check("comando switch ainda não liberado", not GameState.comando_liberado("switch"))
+	_check("elevada: switch já liberado desde o início", GameState.comando_liberado("switch"))
 
 	_log("--- git branch vida-alternativa ---")
 	var r := GameState.criar_branch("vida-alternativa")
@@ -90,7 +90,7 @@ func _rodar() -> void:
 	_check("flag branch_criada", _flag(ProgressoFase4.BRANCH_CRIADA))
 	_check("continua em main", GameState.branch_ativa == "main")
 	_check("comando switch liberado", GameState.comando_liberado("switch"))
-	_check("add/commit ainda não liberados em main", not GameState.comando_liberado("commit"))
+	_check("elevada: add/commit liberados desde o início", GameState.comando_liberado("commit"))
 
 	_log("--- git switch vida-alternativa ---")
 	r = GameState.trocar_branch("vida-alternativa")
@@ -119,7 +119,7 @@ func _rodar() -> void:
 	_check("A3 main: limiar abre de novo", limiar_main.aberta)
 	_check("A3 vida: limiar fecha de novo", not limiar_vida.aberta)
 	_check("eco de main disponível depois do commit da vida", eco_main.disponivel())
-	_check("merge ainda NÃO liberado (main sem commit próprio)", not GameState.comando_liberado("merge"))
+	_check("merge ainda NÃO liberado (main sem commit próprio): a trava que evita o fast-forward sem saída", not GameState.comando_liberado("merge"))
 
 	_log("--- coletar eco de main, git add, git commit ---")
 	eco_main.interagir()

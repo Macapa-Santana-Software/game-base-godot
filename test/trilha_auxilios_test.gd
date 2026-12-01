@@ -31,6 +31,7 @@ func _ready() -> void:
 	Telemetria.somente_memoria = true
 	await _testar_fase_1()
 	await _testar_conhecidos()
+	await _testar_glossario()
 	Telemetria.somente_memoria = false
 	Diario.persistir = persistia
 	GameState.resetar_repositorio()
@@ -155,6 +156,28 @@ func _testar_conhecidos() -> void:
 	_ok("add" in GameState.comandos_liberados, "o add (conhecido) está liberado")
 	_ok("reflog" not in GameState.comandos_liberados, "o reflog, que a IA ainda vai apresentar, continua guardado")
 	_ok(FaseManager.COMANDOS_APRESENTADOS.size() == FaseManager.FASES.size(), "cada fase da trilha declara os comandos que apresenta")
+	_ok(TutoraFase1.so_termo_real("Ponha na caixa ([color=#9AD1FF]staging area[/color]).") == "Ponha na [color=#9AD1FF]staging area[/color].",
+		"metáfora que se retira: 'caixa (staging area)' vira só o termo real")
+	_ok(TutoraFase1.so_termo_real("A caixa está pronta.") == "A staging area está pronta.", "metáfora que se retira: 'caixa' vira 'staging area'")
 	terminal.queue_free()
 	fase.queue_free()
+	await _frames()
+
+
+func _testar_glossario() -> void:
+	print("— Glossário no menu de pausa —")
+	var menu := (load("res://GeneralNodes/PauseMenu/pause_menu.tscn") as PackedScene).instantiate()
+	add_child(menu)
+	await _frames()
+	menu.abrir()
+	menu.get_node("%GlossarioButton").pressed.emit()
+	await _frames()
+	_ok(menu.get_node("%PainelGlossario").visible, "o botão GLOSSÁRIO abre o glossário")
+	var texto: String = menu.get_node("%GlossarioLabel").text
+	_ok("staging area" in texto and "reflog" in texto and "a caixa" in texto, "o glossário traz o termo real e a metáfora do jogo")
+	menu.get_node("%VoltarGlossarioButton").pressed.emit()
+	await _frames()
+	_ok(not menu.get_node("%PainelGlossario").visible, "VOLTAR fecha o glossário")
+	menu.continuar()
+	menu.queue_free()
 	await _frames()

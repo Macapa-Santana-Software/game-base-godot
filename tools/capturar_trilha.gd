@@ -18,6 +18,7 @@ func _ready() -> void:
 	await _triagem()
 	await _mural()
 	await _reset()
+	await _glossario()
 	print("[Trilha] pronto.")
 	get_tree().quit()
 
@@ -126,3 +127,12 @@ func _reset() -> void:
 	_terminal().abrir()
 	await _digitar("git reflog")
 	await _foto("11_reflog")
+
+
+func _glossario() -> void:
+	await _abrir("res://fases/ponte/ponte.tscn")
+	var menu := _atual.get_node("PauseMenu")
+	menu.abrir()
+	menu.get_node("%GlossarioButton").pressed.emit()
+	await _foto("12_glossario")
+	menu.continuar()

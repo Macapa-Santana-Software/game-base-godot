@@ -16,6 +16,9 @@ const DURACAO_FADE := 0.15
 @onready var painel_principal: Control = $Control/CenterContainer/Painel
 @onready var painel_controles: Control = %PainelControles
 @onready var voltar_button: Button = %VoltarButton
+@onready var glossario_button: Button = %GlossarioButton
+@onready var painel_glossario: Control = %PainelGlossario
+@onready var voltar_glossario_button: Button = %VoltarGlossarioButton
 
 var _pausado_por_outro_sistema: bool = false
 var _confirmando_reinicio: bool = false
@@ -29,6 +32,8 @@ func _ready() -> void:
 	Diario.diario_fechado.connect(_on_diario_fechado)
 	controles_button.pressed.connect(_mostrar_controles.bind(true))
 	voltar_button.pressed.connect(_mostrar_controles.bind(false))
+	glossario_button.pressed.connect(_mostrar_glossario.bind(true))
+	voltar_glossario_button.pressed.connect(_mostrar_glossario.bind(false))
 	reiniciar_button.pressed.connect(_on_reiniciar_pressed)
 	sair_button.pressed.connect(sair)
 
@@ -41,6 +46,16 @@ func _mostrar_controles(mostrar: bool) -> void:
 	else:
 		controles_button.grab_focus()
 
+## Alterna entre o menu e o glossário (termo do Git, metáfora do jogo e definição; só leitura).
+func _mostrar_glossario(mostrar: bool) -> void:
+	painel_glossario.visible = mostrar
+	painel_principal.visible = not mostrar
+	if mostrar:
+		Telemetria.registrar("glossario")
+		voltar_glossario_button.grab_focus()
+	else:
+		glossario_button.grab_focus()
+
 func _on_diario_fechado() -> void:
 	# Ao fechar o Diário (aberto por este menu) o foco volta para o botão dele.
 	if visible:
@@ -50,6 +65,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		if visible and painel_controles.visible:
 			_mostrar_controles(false)  # Esc na tela de controles volta ao menu
+		elif visible and painel_glossario.visible:
+			_mostrar_glossario(false)
 		elif visible:
 			continuar()
 		else:
@@ -78,6 +95,7 @@ func abrir() -> void:
 	_pausado_por_outro_sistema = get_tree().paused
 	_avisar_sistemas_pausaveis(true)
 	_mostrar_controles(false)
+	painel_glossario.visible = false
 	show()
 	get_tree().paused = true
 	# Entrada suave e foco no primeiro botão (navegação por teclado/Enter)

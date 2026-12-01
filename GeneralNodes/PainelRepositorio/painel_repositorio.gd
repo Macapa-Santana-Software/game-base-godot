@@ -67,12 +67,12 @@ func _aplicar() -> void:
 	_posicionar_aba.call_deferred()
 
 
-## Aberto: a aba fica à esquerda do painel, na linha de baixo. Recolhido: no canto inferior direito.
+## Aberto: a aba fica logo acima do painel, alinhada à direita. Recolhido: no canto inferior direito.
 ## (O painel cresce para cima conforme o conteúdo.)
 func _posicionar_aba() -> void:
 	var canto := _painel.get_parent_area_size() - _aba.size - Vector2(4, 4)
 	if _aberto:
-		_aba.position = Vector2(_painel.position.x - _aba.size.x - 2, canto.y)
+		_aba.position = Vector2(canto.x, _painel.position.y - _aba.size.y - 1)
 	else:
 		_aba.position = canto
 
