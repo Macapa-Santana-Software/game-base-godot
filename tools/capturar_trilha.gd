@@ -15,6 +15,11 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_saida)
 	Diario.persistir = false
 	Telemetria.ativa = false
+	if not "--so-dialogo" in args:
+		await _prologo()
+	if "--so-prologo" in args:
+		get_tree().quit()
+		return
 	await _triagem()
 	await _mural()
 	await _reset()
@@ -64,7 +69,11 @@ func _fechar_dialogo() -> void:
 
 func _triagem() -> void:
 	await _abrir("res://fases/triagem/triagem.tscn")
-	await _esperar(3.5)
+	await _esperar(5.0)
+	await _foto("00c_dialogo")
+	if "--so-dialogo" in OS.get_cmdline_user_args():
+		get_tree().quit()
+		return
 	_fechar_dialogo()
 	await _esperar(0.3)
 	await _foto("01_triagem_inicio")
@@ -136,3 +145,17 @@ func _glossario() -> void:
 	menu.get_node("%GlossarioButton").pressed.emit()
 	await _foto("12_glossario")
 	menu.continuar()
+
+
+func _prologo() -> void:
+	_atual = (load("res://Dialogo/Prologo/CenaPrologo.tscn") as PackedScene).instantiate()
+	add_child(_atual)
+	await _esperar(5.0)
+	await _foto("00a_prologo")
+	Input.action_press("ui_accept")
+	await _esperar(5.0)
+	await _foto("00b_prologo_acelerado")
+	Input.action_release("ui_accept")
+	_atual.queue_free()
+	_atual = null
+	await get_tree().process_frame

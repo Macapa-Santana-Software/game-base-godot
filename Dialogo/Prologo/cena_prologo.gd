@@ -1,35 +1,62 @@
 extends CanvasLayer
+## Prólogo: o texto da história de abertura sobe pela tela (como uma abertura de filme).
+## Segurar ESPAÇO/ENTER acelera; ESC (ou o botão PULAR) pula direto para a primeira fase.
+## O texto, as cores e o layout ficam na cena (CenaPrologo.tscn), editáveis no Inspetor.
 
-# Arraste a sua caixa de diálogo instanciada para cá ou ajuste o caminho
-@onready var caixa_dialogo = $CaixaDialogo # Subclasse Control que está na raiz
+## Pixels por segundo na velocidade normal.
+@export var velocidade: float = 12.0
+## Quantas vezes mais rápido enquanto o jogador segura ESPAÇO/ENTER.
+@export var multiplicador_acelerado: float = 6.0
+## Espera, em segundos, depois que o texto inteiro passou, antes de abrir a fase.
+@export var espera_final: float = 1.0
 
-# O texto do seu prólogo estruturado em Array de Strings
-var texto_do_prologo: Array[String] = [
-	"Antes da fragmentação, existia apenas uma única realidade.",
-	"Os Codex eram uma civilização avançada, responsáveis por preservar a estabilidade da linha do tempo no universo.",
-	"Durante eras, isso manteve o mundo estável.",
-	"Mas, com o tempo, os Codex passaram a enxergar diferenças e imperfeições como falhas.",
-	"Realidades alternativas surgiam constantemente, cada uma seguindo caminhos diferentes a partir das escolhas feitas ao longo da existência.",
-	"Convencidos de que poderiam eliminar conflitos e criar uma linha perfeita da realidade, eles iniciaram um processo de unificação.",
-	"A tentativa ficou conhecida mais tarde como a Merge Catastrophe.",
-	"Algumas realidades simplesmente não podiam coexistir.\nQuando os Codex forçaram a fusão entre linhas incompatíveis, a estrutura do universo entrou em colapso.",
-	"A continuidade do universo se dividiu inumeras linhas paralelas, cada uma carregando apenas partes incompletas do mundo original.",
-	"Foi nesse cenário que surgiram os Walkers.",
-	"Diferente dos demais, eles conseguiam atravessar fragmentos da realidade sem serem afetados pelas inconsistências causadas pela fragmentação.",
-	"Para restaurar a estabilidade das linhas corrompidas, os Walkers utilizavam o único sistema capaz de interagir diretamente com a estrutura do universo: o Git.",
-	"Por meio dele, era possível registrar estados estáveis, recuperar versões anteriores e corrigir conflitos antes que se espalhassem.",
-	"Agora, o que resta da realidade depende disso."
-]
+@onready var _janela: Control = %Janela
+@onready var _texto: Control = %Texto
+@onready var _pular: Button = %Pular
+@onready var _fade: ColorRect = %Fade
+
+var _terminou: bool = false
+var _acelerou: bool = false
+
 
 func _ready() -> void:
-	# Conecta o sinal para saber quando o prólogo terminou
-	caixa_dialogo.dialogo_finalizado.connect(_on_prologo_terminou)
+	_pular.pressed.connect(_encerrar.bind(true))
+	# O texto começa logo abaixo da área visível e sobe (depois do primeiro layout, com o tamanho certo).
+	(func() -> void: _texto.position.y = _janela.size.y).call_deferred()
+	_fade.color.a = 1.0
+	create_tween().tween_property(_fade, "color:a", 0.0, 0.8)
 
-	# Inicia o diálogo passando o texto do prólogo
-	caixa_dialogo.iniciar_dialogo(texto_do_prologo)
 
-func _on_prologo_terminou() -> void:
-	# print("O prólogo acabou! Aqui você muda para o menu ou para a primeira fase.")
-	# Exemplo de transição de cena:
+func _process(delta: float) -> void:
+	if _terminou:
+		return
+	var acelerando := Input.is_action_pressed("ui_accept")
+	if acelerando:
+		_acelerou = true
+	_texto.position.y -= velocidade * (multiplicador_acelerado if acelerando else 1.0) * delta
+	# Fim: a última linha saiu pelo topo.
+	if _texto.position.y + _texto.size.y < 0.0:
+		_encerrar(false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		_encerrar(true)
+		get_viewport().set_input_as_handled()
+
+
+func _encerrar(pulou: bool) -> void:
+	if _terminou:
+		return
+	_terminou = true
+	Telemetria.registrar("prologo", {"pulou": pulou, "acelerou": _acelerou})
+	var tween := create_tween()
+	if not pulou:
+		tween.tween_interval(espera_final)
+	tween.tween_property(_fade, "color:a", 1.0, 0.5)
+	tween.tween_callback(_abrir_primeira_fase)
+
+
+func _abrir_primeira_fase() -> void:
 	FaseManager.current_level_index = 0
 	get_tree().change_scene_to_file(FaseManager.FASES[0])

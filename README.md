@@ -133,6 +133,7 @@ um commit que ninguém fez e uma pergunta que fica sem resposta. A história com
 | `H` | Pedir uma dica (sobe um nível a cada pedido) |
 | `R` | Painel do repositório (recolher/abrir) |
 | `O` / `C` | Objetivos / Conceitos (Fase 4) |
+| `Espaço` (no diálogo) | Completa a fala; segure para passar as falas rápido; `TAB` pula a conversa |
 | `Esc` | Pausa: continuar, **Diário**, **Glossário**, **Controles**, **Reiniciar fase**, sair |
 
 ## Como rodar
