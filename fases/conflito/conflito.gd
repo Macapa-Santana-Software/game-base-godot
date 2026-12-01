@@ -36,13 +36,12 @@ var _abalo_pendente: bool = false
 var _inicial: bool = true
 
 
+func _enter_tree() -> void:
+	GameState.git_inicializado = true
+
 func _ready() -> void:
 	_aplicar_tema()
-	GameState.git_inicializado = true
 	_configurar_camera()
-
-	var tutora := TutoraConflito.new()
-	add_child(tutora)
 
 	modelo.mudou.connect(_atualizar_mundo)
 	modelo.merge_concluido.connect(_on_merge_concluido)

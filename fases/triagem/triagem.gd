@@ -1,7 +1,5 @@
 extends Node2D
 
-const DialogoFase1 = preload("res://Dialogo/Fase1/DialogoFase1.tscn")
-
 @onready var exit_area: ExitArea = $ExitArea
 @onready var victory_screen: CanvasLayer = $VictoryScreen
 
@@ -11,21 +9,16 @@ var fase_concluida: bool = false
 ## (lidos dos itens colocados na cena, a mesma fonte usada pela IA e pelos objetivos).
 var _arquivos_requeridos: Array[String] = []
 
-func _ready() -> void:
-	# A Fase 1 sempre começa do zero: ao entrar (jogo novo) ou ao reiniciar depois de uma derrota,
-	# o Git do jogador é esquecido e os itens voltam ao mapa. Sem isso a saída ficaria trancada
-	# para sempre (ela só abre no evento de commit) e o repositório lembraria de itens "perdidos".
+# A Fase 1 sempre começa do zero: ao entrar (jogo novo) ou ao reiniciar depois de uma derrota,
+# o Git do jogador é esquecido e os itens voltam ao mapa. Sem isso a saída ficaria trancada
+# para sempre (ela só abre no evento de commit) e o repositório lembraria de itens "perdidos".
+# Em _enter_tree (antes dos filhos): a tutora e o checkpoint já encontram o repositório zerado.
+func _enter_tree() -> void:
 	GameState.resetar_repositorio()
 
+func _ready() -> void:
 	for item in get_tree().get_nodes_in_group(ItemColetavel.GRUPO_ARQUIVOS):
 		_arquivos_requeridos.append(item.nome_do_item)
-
-	var dialogo = DialogoFase1.instantiate()
-	add_child(dialogo)
-
-	var tutora := TutoraFase1.new()
-	tutora.arquivos_requeridos = _arquivos_requeridos
-	add_child(tutora)
 
 	GameState.commit_realizado.connect(_on_commit_realizado)
 	exit_area.unlocked_entered.connect(_on_exit_area_unlocked_entered)

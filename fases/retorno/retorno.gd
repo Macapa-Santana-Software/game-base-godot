@@ -45,11 +45,12 @@ var _marcos_avisados: Dictionary = {}
 
 func _enter_tree() -> void:
 	add_to_group("fase_6")
+	# O repositório da fase é montado antes dos filhos (a tutora da cena já o encontra pronto).
+	EstadoRetorno.construir()
 
 
 func _ready() -> void:
 	_aplicar_tema()
-	EstadoRetorno.construir()
 	_configurar_camera()
 	# Quem já estava concluído ao carregar (recarga por derrota) não dispara falas de novo.
 	for marco in MARCOS:
@@ -65,9 +66,6 @@ func _ready() -> void:
 	GameState.log_consultado.connect(_on_log_consultado)
 	GameState.terminal_aberto.connect(func() -> void: _terminal_aberto = true)
 	GameState.terminal_fechado.connect(_on_terminal_fechado)
-
-	var tutora := TutoraRetorno.new()
-	add_child(tutora)
 
 	portal.unlocked_entered.connect(_on_portal_unlocked_entered)
 	victory_screen.proxima_fase_pressed.connect(_on_proxima_fase_pressed)

@@ -26,37 +26,40 @@ const LARGURA_QUADRO := 130.0
 const LARGURA_ABA := 40.0
 const TOPO_QUADRO := 34.0
 const DURACAO_PAINEL := 0.18
-const TEMA := preload("res://GeneralNodes/UI/tema_santuario.tres")
 ## Lembra se o quadro estava aberto ao recarregar a cena na mesma sessão (começa aberto).
 static var _aberto_na_sessao: bool = true
 const MARGEM := 6.0
 const TAMANHO_FONTE := 6
 ## Falhas seguidas a partir das quais a IA deixa de dar pista e entrega o comando.
 const FALHAS_PARA_AJUDA_DIRETA := 2
-const LARGURA_BALAO := 200.0
 const DURACAO_MINIMA_BALAO := 3.5
 const CARACTERES_POR_SEGUNDO := 16.0
 
 ## Nomes dos arquivos que precisam ser versionados para concluir a fase.
 ## Preenchido pela fase antes de entrar na árvore.
 var arquivos_requeridos: Array[String] = []
+## Lê os arquivos requeridos dos itens colocados no mapa (grupo de ItemColetavel) quando a fase
+## não os informou. As fases que não pedem arquivos (Mural, Conflito...) desligam no Inspetor.
+@export var usar_itens_do_mapa: bool = true
 
-var _raiz: Control
-var _painel: PanelContainer
-var _aba: Button
-var _selo: ColorRect
+# Nós do quadro, do balão e da aba: vivem na cena (Dialogo/Tutora/tutora.tscn), editáveis no Inspetor.
+@onready var _raiz: Control = %Raiz
+@onready var _painel: PanelContainer = %Painel
+@onready var _aba: Button = %Aba
+@onready var _selo: ColorRect = %Selo
+@onready var _texto_passo: RichTextLabel = %TextoPasso
+@onready var _separador_comandos: HSeparator = %SeparadorComandos
+@onready var _titulo_comandos: Label = %TituloComandos
+@onready var _texto_comandos: RichTextLabel = %TextoComandos
+@onready var _botao_fechar: Button = %Fechar
+@onready var _balao: PanelContainer = %Balao
+@onready var _texto_balao: RichTextLabel = %TextoBalao
 var _aberto: bool = true
 var _tween_painel: Tween
 var _tween_selo: Tween
 var _aviso_pendente: bool = false
-var _texto_passo: RichTextLabel
-var _separador_comandos: HSeparator
-var _titulo_comandos: Label
-var _texto_comandos: RichTextLabel
 var _estado_anterior: String = ""
 var _piscar_tween: Tween
-var _balao: PanelContainer
-var _texto_balao: RichTextLabel
 var _balao_tween: Tween
 var _terminal_aberto: bool = false
 
@@ -64,7 +67,7 @@ func _ready() -> void:
 	layer = 1  # acima do terminal: a aba continua visível (translúcida) lá dentro
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-	_montar_quadro()
+	_configurar_quadro()
 
 	GameState.arquivo_coletado.connect(_on_arquivo_coletado)
 	GameState.terminal_aberto.connect(_on_terminal_aberto)
@@ -76,6 +79,14 @@ func _ready() -> void:
 	GameState.commit_realizado.connect(_on_commit_realizado)
 	GameState.comando_falhou.connect(_on_comando_falhou)
 
+	# A tutora é um nó da cena da fase e fica pronta ANTES do script da fase: o quadro só é
+	# preenchido depois que a fase inteira terminou de montar o repositório e os itens.
+	_iniciar_quadro.call_deferred()
+
+func _iniciar_quadro() -> void:
+	if arquivos_requeridos.is_empty() and usar_itens_do_mapa:
+		for item in get_tree().get_nodes_in_group(ItemColetavel.GRUPO_ARQUIVOS):
+			arquivos_requeridos.append(item.nome_do_item)
 	_atualizar_quadro()
 
 # ---------------------------------------------------------------------------
@@ -397,104 +408,20 @@ func _explicar_falha(comando: String, motivo: String) -> String:
 # Quadro da IA (HUD)
 # ---------------------------------------------------------------------------
 
-func _montar_quadro() -> void:
-	_raiz = Control.new()
-	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_raiz)
+func _configurar_quadro() -> void:
 	get_viewport().size_changed.connect(_ajustar_raiz)
-	_ajustar_raiz()
-
 	_aberto = _aberto_na_sessao
-
-	_painel = PanelContainer.new()
-	_painel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_painel.theme = TEMA
-	_painel.custom_minimum_size = Vector2(LARGURA_QUADRO, 0)
-	_painel.position = Vector2(0, TOPO_QUADRO)
-	_raiz.add_child(_painel)
-
-	var margem := MarginContainer.new()
-	for lado in ["left", "top", "right", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 5)
-	_painel.add_child(margem)
-
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 3)
-	margem.add_child(coluna)
-
-	coluna.add_child(_montar_cabecalho_quadro())
-	_texto_passo = _criar_texto()
-	coluna.add_child(_texto_passo)
-
-	_separador_comandos = HSeparator.new()
-	coluna.add_child(_separador_comandos)
-	_titulo_comandos = _criar_titulo("COMANDOS")
-	coluna.add_child(_titulo_comandos)
-	_texto_comandos = _criar_texto()
-	coluna.add_child(_texto_comandos)
-
-	# Aba na borda direita (acompanha o painel ao abrir)
-	_aba = Button.new()
-	_aba.text = "IA\n[I]"
-	_aba.focus_mode = Control.FOCUS_NONE        # não rouba o foco do campo de texto do terminal
-	_aba.custom_minimum_size = Vector2(LARGURA_ABA, 28)
-	_aba.size = _aba.custom_minimum_size
-	_aba.add_theme_font_size_override("font_size", 7)
-	AbaHud.estilizar(_aba, 4, 3)
 	_aba.pressed.connect(alternar_quadro)
 	AbaHud.configurar(_aba)
-	_raiz.add_child(_aba)
-
-	_selo = ColorRect.new()
-	_selo.color = Color("D94C91")
-	_selo.size = Vector2(6, 6)
-	_selo.position = Vector2(-3.0, -3.0)
-	_selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_selo.visible = false
-	_aba.add_child(_selo)
-
+	_botao_fechar.pressed.connect(func() -> void:
+		if _aberto:
+			alternar_quadro())
 	# Adiado: só depois que _on_terminal_aberto/_fechado atualizaram _terminal_aberto
 	GameState.terminal_aberto.connect(_reaplicar_aba, CONNECT_DEFERRED)
 	GameState.terminal_fechado.connect(_reaplicar_aba, CONNECT_DEFERRED)
-	_aplicar_posicao(false)
+	_ajustar_raiz()
 	_reaplicar_aba()
-
-	_montar_balao()
-
 	_reposicionar()
-
-func _montar_cabecalho_quadro() -> Control:
-	var faixa := PanelContainer.new()
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0.11, 0.153, 0.259)
-	estilo.border_width_bottom = 2
-	estilo.border_color = Color(COR_IA)
-	estilo.content_margin_left = 5.0
-	estilo.content_margin_right = 3.0
-	estilo.content_margin_top = 2.0
-	estilo.content_margin_bottom = 2.0
-	faixa.add_theme_stylebox_override("panel", estilo)
-	var linha := HBoxContainer.new()
-	faixa.add_child(linha)
-	var titulo := Label.new()
-	titulo.text = "IA - PRÓXIMO PASSO"
-	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	titulo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	titulo.add_theme_font_override("font", FONTE)
-	titulo.add_theme_font_size_override("font_size", 6)
-	titulo.add_theme_color_override("font_color", Color(COR_IA))
-	linha.add_child(titulo)
-	var fechar_botao := Button.new()
-	fechar_botao.text = "X"
-	fechar_botao.focus_mode = Control.FOCUS_NONE
-	fechar_botao.custom_minimum_size = Vector2(14, 14)
-	fechar_botao.add_theme_font_size_override("font_size", 7)
-	AbaHud.estilizar(fechar_botao, 2, 1)
-	fechar_botao.pressed.connect(func() -> void:
-		if _aberto:
-			alternar_quadro())
-	linha.add_child(fechar_botao)
-	return faixa
 
 
 ## Abre/recolhe o quadro da IA (aba "IA" ou tecla I). Recolhido, a aba fica translúcida.
@@ -554,31 +481,6 @@ func _atualizar_selo() -> void:
 func _reaplicar_aba() -> void:
 	AbaHud.aplicar(_aba, _aberto, _terminal_aberto, _selo != null and _selo.visible)
 
-# Balão de fala não bloqueante: aparece no topo, some sozinho e não pausa o jogo
-func _montar_balao() -> void:
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0, 0, 0, 0.85)
-	estilo.border_color = Color(COR_IA)
-	estilo.set_border_width_all(1)
-	estilo.set_corner_radius_all(4)
-	estilo.set_content_margin_all(4)
-
-	_balao = PanelContainer.new()
-	_balao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_balao.add_theme_stylebox_override("panel", estilo)
-	_balao.anchor_left = 0.5
-	_balao.anchor_right = 0.5
-	_balao.offset_left = -LARGURA_BALAO / 2.0
-	_balao.offset_right = LARGURA_BALAO / 2.0
-	_balao.offset_top = MARGEM
-	_balao.offset_bottom = MARGEM
-	_balao.hide()
-	_raiz.add_child(_balao)
-
-	_texto_balao = _criar_texto()
-	_texto_balao.custom_minimum_size.x = LARGURA_BALAO - 8.0
-	_balao.add_child(_texto_balao)
-
 func _dizer(texto: String) -> void:
 	_dizer_como("IA", COR_IA, texto)
 
@@ -623,31 +525,8 @@ func _texto_balao_para(estado: String) -> String:
 			return "Saída liberada! Vá até o portal de saída, que acendeu."
 	return "O próximo passo está no quadro. Volte ao Obelisco (T) quando quiser."
 
-func _criar_titulo(texto: String) -> Label:
-	var titulo := Label.new()
-	titulo.text = texto
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_override("font", FONTE)
-	titulo.add_theme_font_size_override("font_size", 5)
-	titulo.add_theme_color_override("font_color", Color(COR_IA))
-	return titulo
-
-func _criar_texto() -> RichTextLabel:
-	var texto := RichTextLabel.new()
-	texto.bbcode_enabled = true
-	texto.fit_content = true
-	texto.scroll_active = false
-	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texto.custom_minimum_size.x = LARGURA_QUADRO - 10.0
-	texto.add_theme_font_override("normal_font", FONTE)
-	texto.add_theme_font_size_override("normal_font_size", TAMANHO_FONTE)
-	return texto
-
-# Filhos de CanvasLayer precisam de um Control raiz com o tamanho do viewport
+# O Control raiz ocupa a tela inteira (âncoras na cena); só reposiciona o quadro.
 func _ajustar_raiz() -> void:
-	_raiz.position = Vector2.ZERO
-	_raiz.size = get_viewport().get_visible_rect().size
 	_aplicar_posicao(false)
 
 # O quadro fica no canto superior direito; ao mudar o texto ele recalcula a altura

@@ -38,6 +38,8 @@
 [ext_resource type="Texture2D" uid="uid://oa3pchlcg7x4" path="res://fases/ponte/arte/portal_saida_brasa.png" id="49_portal"]
 [ext_resource type="Texture2D" uid="uid://l5q1fi3nwo1u" path="res://fases/ponte/arte/obelisco_inativo_brasa.png" id="50_obi"]
 [ext_resource type="Texture2D" uid="uid://cvgdvviwwerhg" path="res://fases/ponte/arte/obelisco_ativo_brasa.png" id="51_oba"]
+[ext_resource type="PackedScene" uid="uid://c7tut0ra5cn3a" path="res://Dialogo/Tutora/tutora.tscn" id="t1_tutora"]
+[ext_resource type="Script" uid="uid://bn66jsb5yn3gf" path="res://fases/ponte/tutora_ponte.gd" id="t2_script"]
 
 [sub_resource type="CanvasItemMaterial" id="Mat_soma"]
 blend_mode = 1
@@ -515,3 +517,6 @@ script = ExtResource("20_nota")
 id_nota = &"f2_placa_conselho"
 tipo = "ata"
 fase = 2
+
+[node name="Tutora" parent="." instance=ExtResource("t1_tutora")]
+script = ExtResource("t2_script")

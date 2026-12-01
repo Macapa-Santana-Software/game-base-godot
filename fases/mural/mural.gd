@@ -31,19 +31,19 @@ const COR_LEI := Color("E8B84A")
 @onready var assinatura: Label = $AssinaturaW3
 
 var fase_concluida: bool = false
-var tutora: TutoraMural
+@onready var tutora: TutoraMural = $Tutora
 var _inicial: bool = true
 var _assinatura_revelada: bool = false
 var _lei_revelada: bool = false
 
 
+# O commit "Mural original" é criado antes dos filhos (a tutora da cena já o encontra pronto).
+func _enter_tree() -> void:
+	_garantir_repositorio()
+
 func _ready() -> void:
 	_aplicar_tema()
-	_garantir_repositorio()
 	_configurar_camera()
-
-	tutora = TutoraMural.new()
-	add_child(tutora)
 
 	modelo.mudou.connect(_atualizar_mundo)
 	portal.unlocked_entered.connect(_on_portal_unlocked_entered)
@@ -78,7 +78,7 @@ func _garantir_repositorio() -> void:
 			return
 	GameState.git_inicializado = true
 	GameState.branch_ativa = GameState.BRANCH_PADRAO
-	for nome in modelo.nomes():
+	for nome in ModeloMural.INICIAL.keys():  # constante: o modelo ainda não está na árvore aqui
 		GameState.staging_area.append(nome)
 	GameState.criar_commit(MENSAGEM_PASSADO)
 	GameState.commits.back()["autor"] = AUTOR_PASSADO

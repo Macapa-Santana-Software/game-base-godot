@@ -42,6 +42,8 @@
 [ext_resource type="Texture2D" path="res://fases/conflito/arte/obelisco_ativo_grafite.png" id="60_oba"]
 [ext_resource type="Texture2D" path="res://fases/conflito/arte/plataforma_terminal_grafite.png" id="61_plat"]
 [ext_resource type="Texture2D" path="res://fases/conflito/arte/portal_saida_grafite.png" id="62_portal"]
+[ext_resource type="PackedScene" uid="uid://c7tut0ra5cn3a" path="res://Dialogo/Tutora/tutora.tscn" id="t1_tutora"]
+[ext_resource type="Script" uid="uid://dvof21rhwn40j" path="res://fases/conflito/tutora_conflito.gd" id="t2_script"]
 
 [sub_resource type="CanvasItemMaterial" id="Mat_soma"]
 blend_mode = 1
@@ -545,3 +547,7 @@ comandos = Array[String](["status", "diff", "merge", "add", "commit"])
 [node name="DefeatScreen" parent="." unique_id=299660156 instance=ExtResource("17_derrota")]
 
 [node name="VictoryScreen" parent="." unique_id=1499453681 instance=ExtResource("18_vitoria")]
+
+[node name="Tutora" parent="." instance=ExtResource("t1_tutora")]
+script = ExtResource("t2_script")
+usar_itens_do_mapa = false
