@@ -2,7 +2,47 @@
 .godot/
 /android/
 
-# Claudot
+# Godot: builds e exportações
+/build/
+/export/
+/exports/
+*.pck
+*.exe
+*.apk
+*.aab
+*.x86_64
+*.dmg
+
+# Godot: arquivos temporários do editor
+*.tmp
+*.translation
+
+# Mono/C# (caso o projeto venha a usar)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Python (bridge do Claudot e scripts em tools/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Claudot / Claude Code (configuração local de cada máquina)
 .mcp.json
 addons/claudot/bridge/.env
 .claude/settings.local.json
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs
+*.log
