@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cnvqacqysp4sa"]
 
-[ext_resource type="Script" path="res://test/destaques_preview.gd" id="1_prev"]
+[ext_resource type="Script" uid="uid://eh24g0bikhhj" path="res://test/destaques_preview.gd" id="1_prev"]
 
-[node name="DestaquesPreview" type="Node2D"]
+[node name="DestaquesPreview" type="Node2D" unique_id=315923541]
 script = ExtResource("1_prev")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=168519372]

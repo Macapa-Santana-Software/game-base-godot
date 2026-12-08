@@ -24,10 +24,10 @@ config/icon="res://icon.svg"
 LevelManager="*uid://dnscifipcwk71"
 PlayerManager="*uid://c2iuvpwubligq"
 GameState="*uid://cx1cabpv1mkvn"
-FaseManager="*res://00_Globals/global_fase_manager.gd"
+FaseManager="*res://src/core/autoload/global_fase_manager.gd"
 OutputCapture="*uid://7juyt005yc6v"
-Diario="*res://GeneralNodes/Nota/diario.gd"
-Telemetria="*res://00_Globals/telemetria.gd"
+Diario="*res://src/core/autoload/diario.gd"
+Telemetria="*res://src/core/autoload/telemetria.gd"
 
 [claudot]
 
